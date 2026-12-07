@@ -1,0 +1,47 @@
+name: Build Standalone Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Capacitor & Add Android
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Set App Icon
+        run: |
+          cp www/icon-512.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png || true
+          cp www/icon-192.png android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png || true
+
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pathshala-Standalone-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
