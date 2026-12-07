@@ -1,0 +1,3373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>संस्कृतम् V4.3.1 — Zero-Typing Textbook Trainer</title>
+  <meta name="theme-color" content="#059669" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="पाठशाला" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23059669'/%3E%3Cpath d='M12 20 Q22 16 32 22 Q42 16 52 20 L52 48 Q42 44 32 50 Q22 44 12 48 Z' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='14' r='6' fill='%23fbbf24'/%3E%3Ctext x='32' y='39' text-anchor='middle' font-size='15' font-weight='bold' fill='%23065f46'%3E%E0%A4%B8%E0%A4%82%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23059669'/%3E%3Cpath d='M12 20 Q22 16 32 22 Q42 16 52 20 L52 48 Q42 44 32 50 Q22 44 12 48 Z' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='14' r='6' fill='%23fbbf24'/%3E%3Ctext x='32' y='39' text-anchor='middle' font-size='15' font-weight='bold' fill='%23065f46'%3E%E0%A4%B8%E0%A4%82%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" id="pwaManifest" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html, body {
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+    button { max-width: 100%; }
+    .deva {
+      font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+    }
+    .duo-btn {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+    }
+    .duo-btn:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+    .duo-card-3d {
+      box-shadow: 0 4px 0 #e2e8f0;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .duo-card-3d:hover:not(:disabled) {
+      border-color: #94a3b8;
+    }
+    .duo-card-3d:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #cbd5e1;
+    }
+    .duo-green-3d {
+      box-shadow: 0 4px 0 #15803d;
+    }
+    .duo-green-3d:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #15803d;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.35s ease;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.2s ease-out;
+    }
+    /* Dark Mode Overrides */
+    body.dark {
+      background-color: #0b1120;
+      color: #f1f5f9;
+    }
+    body.dark header {
+      background-color: rgba(15, 23, 42, 0.95);
+      border-color: #1e293b;
+    }
+    body.dark nav {
+      border-color: #1e293b;
+    }
+    body.dark .bg-white,
+    body.dark .bg-white\/95,
+    body.dark .bg-white\/90,
+    body.dark .bg-white\/85 {
+      background-color: #111827 !important;
+      color: #f1f5f9;
+    }
+    body.dark .bg-slate-50,
+    body.dark .bg-slate-50\/60,
+    body.dark .bg-slate-50\/70,
+    body.dark .bg-slate-100 {
+      background-color: #1e293b !important;
+      color: #e2e8f0;
+    }
+    body.dark .border-slate-200,
+    body.dark .border-slate-100,
+    body.dark .border-slate-300 {
+      border-color: #334155 !important;
+    }
+    body.dark .text-slate-900,
+    body.dark .text-slate-800 {
+      color: #f8fafc !important;
+    }
+    body.dark .text-slate-700,
+    body.dark .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    body.dark .text-slate-500,
+    body.dark .text-slate-400 {
+      color: #94a3b8 !important;
+    }
+    body.dark select,
+    body.dark input,
+    body.dark textarea {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+    }
+    body.dark #unitsContainer {
+      background: linear-gradient(180deg, #070b14 0%, #110e24 52%, #1b1035 100%) !important;
+      border-color: #312e81 !important;
+    }
+    body.dark .map-current-node {
+      background-color: #9333ea !important;
+      color: #ffffff !important;
+      box-shadow: 0 5px 0 #581c87 !important;
+      --tw-ring-color: rgba(192, 132, 252, 0.45) !important;
+    }
+    body.dark .map-boss-current {
+      background: linear-gradient(to right, #7e22ce, #4f46e5) !important;
+      color: #ffffff !important;
+      box-shadow: 0 5px 0 #3b0764 !important;
+    }
+    body.dark .bg-amber-50 { background-color: #2e1065 !important; }
+    body.dark .border-amber-200 { border-color: #6b21a8 !important; }
+    body.dark .text-amber-700, body.dark .text-amber-600 { color: #d8b4fe !important; }
+    body.dark .bg-emerald-50, body.dark .bg-emerald-50\/70, body.dark .bg-emerald-50\/60 { background-color: #064e3b !important; }
+    body.dark .border-emerald-200 { border-color: #047857 !important; }
+    body.dark .text-emerald-700, body.dark .text-emerald-600 { color: #6ee7b7 !important; }
+    body.dark .bg-indigo-50 { background-color: #1e1b4b !important; }
+    body.dark .border-indigo-200 { border-color: #4338ca !important; }
+    body.dark .text-indigo-700 { color: #a5b4fc !important; }
+    body.dark .bg-sky-50 { background-color: #0c4a6e !important; }
+    body.dark .border-sky-200 { border-color: #0369a1 !important; }
+    body.dark .text-sky-700 { color: #7dd3fc !important; }
+    body.dark .bg-rose-50 { background-color: #4c0519 !important; }
+    body.dark .border-rose-200 { border-color: #9f1239 !important; }
+    body.dark .text-rose-700, body.dark .text-rose-600 { color: #fda4af !important; }
+    @keyframes splashPulse {
+      0% { transform: scale(0.82); opacity: 0; }
+      50% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .splash-anim {
+      animation: splashPulse 0.9s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Starting Splash Animation -->
+  <div id="splashScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-emerald-600 via-teal-600 to-sky-700 text-white flex flex-col items-center justify-center p-6 transition-opacity duration-500">
+    <div class="splash-anim flex flex-col items-center text-center space-y-4">
+      <!-- Custom Emblem Logo: Open Textbook + Flame Spark + सं -->
+      <div class="w-24 h-24 rounded-3xl bg-white/15 backdrop-blur-md border border-white/30 shadow-2xl flex items-center justify-center">
+        <svg viewBox="0 0 64 64" class="w-16 h-16">
+          <path d="M10 18 Q21 14 32 20 Q43 14 54 18 L54 48 Q43 44 32 50 Q21 44 10 48 Z" fill="#ffffff" opacity="0.95"/>
+          <path d="M32 20 L32 50" stroke="#059669" stroke-width="2.5"/>
+          <circle cx="32" cy="14" r="7" fill="#fbbf24"/>
+          <text x="32" y="39" text-anchor="middle" font-size="16" font-weight="800" fill="#065f46">सं</text>
+        </svg>
+      </div>
+      <div class="space-y-1">
+        <div class="text-2xl font-extrabold tracking-tight deva">संस्कृतम् • V4.3.1</div>
+        <div class="text-xs font-semibold text-emerald-100 tracking-wide uppercase">Tap • Retain • Master</div>
+      </div>
+      <div class="w-36 h-1.5 bg-white/25 rounded-full overflow-hidden mt-2">
+        <div id="splashBar" class="h-full bg-amber-300 rounded-full transition-all duration-1000" style="width: 15%"></div>
+      </div>
+      <button id="btnSkipSplash" class="text-[11px] font-bold text-white/75 hover:text-white pt-2">Tap to skip</button>
+    </div>
+  </div>
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <button id="btnBrandHome" class="flex items-center gap-2 text-left group shrink-0" title="Home &amp; PDF Upload">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 group-hover:from-emerald-600 group-hover:to-teal-700 flex items-center justify-center shrink-0 shadow-sm transition">
+          <svg viewBox="0 0 40 40" class="w-6 h-6 sm:w-7 sm:h-7">
+            <path d="M6 12 Q13 9 20 13 Q27 9 34 12 L34 31 Q27 28 20 32 Q13 28 6 31 Z" fill="#ffffff" opacity="0.95"/>
+            <path d="M20 13 L20 32" stroke="#059669" stroke-width="1.5"/>
+            <circle cx="20" cy="8.5" r="3.5" fill="#fbbf24"/>
+            <text x="20" y="25" text-anchor="middle" font-size="10.5" font-weight="800" fill="#065f46">सं</text>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-slate-900 text-sm sm:text-base leading-tight deva whitespace-nowrap">पाठशाला</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[10px] font-extrabold text-slate-500 shrink-0">V4.3.1</span>
+          </div>
+          <p class="hidden md:block text-[11px] text-slate-500 truncate" id="headerSubtitle">Read • Tap • Never Forget</p>
+        </div>
+      </button>
+
+      <!-- Utility Icons (Always stay on Row 1 right) -->
+      <div class="flex items-center gap-1.5 sm:order-3 shrink-0">
+        <button id="btnInstallApp" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold" title="Install App on Phone">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Install</span>
+        </button>
+        <button id="btnOpenSaveModal" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold" title="Save &amp; Restore Backup">
+          <i data-lucide="save" class="w-3.5 h-3.5 text-emerald-600"></i>
+          <span class="hidden sm:inline" id="saveBadgeText">Saved</span>
+        </button>
+        <button id="btnSoundToggle" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">
+          <i data-lucide="volume-2" class="w-4 h-4" id="soundIcon"></i>
+        </button>
+        <button id="btnOpenSettings" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600" title="Settings (Dark Mode, Language &amp; Version)" aria-label="Settings">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Stats Strip (Wraps cleanly onto Row 2 on mobile, inline on sm+) -->
+      <div class="w-full sm:w-auto sm:order-2 flex items-center justify-center sm:justify-end gap-1.5 flex-wrap">
+        <div id="freezeBadge" class="hidden items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-xs font-extrabold" title="Streak Freeze Active">
+          <i data-lucide="shield" class="w-3.5 h-3.5 text-sky-500"></i>
+          <span id="statFreezes">0</span>
+        </div>
+        <div id="doubleXpBadge" class="hidden items-center gap-1 px-2 py-0.5 rounded-full bg-purple-50 border border-purple-200 text-purple-700 text-xs font-extrabold whitespace-nowrap" title="2x XP Boost Active">
+          <span>2x XP</span>
+        </div>
+        <div class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold" title="Daily Study Streak (Days)">
+          <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-500"></i>
+          <span id="statStreak">0</span><span class="hidden sm:inline text-[10px] font-semibold opacity-80">d</span>
+        </div>
+        <div class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold" title="Total XP">
+          <i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-500"></i>
+          <span id="statXp">0</span>
+        </div>
+        <div class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold" title="Mastered Words">
+          <i data-lucide="award" class="w-3.5 h-3.5 text-indigo-500"></i>
+          <span id="statMastered">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav id="mainNav" class="max-w-4xl mx-auto px-2 sm:px-4 flex flex-wrap gap-1 border-t border-slate-100">
+      <button data-tab="learn" class="nav-tab flex-1 min-w-[70px] py-2 text-xs sm:text-sm font-bold border-b-2 border-emerald-500 text-emerald-600 flex items-center justify-center gap-1.5">
+        <i data-lucide="compass" class="w-4 h-4"></i>
+        <span>Learn</span>
+      </button>
+      <button data-tab="bank" class="nav-tab flex-1 min-w-[70px] py-2 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1.5">
+        <i data-lucide="book-open" class="w-4 h-4"></i>
+        <span>Word Bank</span>
+      </button>
+      <button data-tab="story" class="nav-tab flex-1 min-w-[70px] py-2 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1.5">
+        <i data-lucide="film" class="w-4 h-4"></i>
+        <span>Story</span>
+      </button>
+      <button data-tab="import" class="nav-tab flex-1 min-w-[70px] py-2 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1.5">
+        <i data-lucide="file-up" class="w-4 h-4"></i>
+        <span>Import PDF</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5">
+    <!-- WELCOME / PDF UPLOAD START SCREEN -->
+    <section id="viewWelcome" class="max-w-2xl mx-auto space-y-5 animate-pop">
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
+        <div class="text-center space-y-2">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-extrabold">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Zero-Typing Sanskrit Practice</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Start with Your Textbook PDF</h2>
+          <p class="text-sm text-slate-500 max-w-md mx-auto">Upload any Sanskrit chapter PDF to auto-generate customized Marathi &amp; English word drills, synonyms, opposites, and Sandhi splits—with a built-in Mistake Loop.</p>
+        </div>
+
+        <!-- Upload PDF Dropzone on Start Screen -->
+        <label for="welcomePdfInput" class="border-2 border-dashed border-emerald-300 bg-emerald-50/60 hover:bg-emerald-50 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center mb-3 shadow-sm">
+            <i data-lucide="file-up" class="w-6 h-6"></i>
+          </div>
+          <span class="font-extrabold text-base text-slate-900" id="welcomePdfTitle">Upload Textbook Chapter PDF</span>
+          <span class="text-xs text-slate-500 mt-1" id="welcomePdfSubtitle">Tap to choose a .pdf file — parsed privately on your device</span>
+          <input id="welcomePdfInput" type="file" accept="application/pdf,.pdf" class="hidden" />
+        </label>
+
+        <div id="welcomeStatus" class="hidden text-xs font-semibold px-3.5 py-2.5 rounded-xl"></div>
+
+        <!-- Custom PDF Preview on Start Screen -->
+        <div id="welcomePreviewBox" class="hidden space-y-3 pt-2 border-t border-slate-200">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div class="flex-1">
+              <label for="welcomeLessonTitle" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Lesson Name</label>
+              <input id="welcomeLessonTitle" type="text" value="My Sanskrit Chapter" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold deva focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <button id="btnStartWelcomePdf" class="duo-btn duo-green-3d py-2.5 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm shrink-0">
+              Start Customized Lesson
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs font-bold" id="welcomeBreakdown"></div>
+        </div>
+
+        <div class="relative flex items-center py-1">
+          <div class="flex-grow border-t border-slate-200"></div>
+          <span class="shrink mx-3 text-xs font-bold uppercase tracking-wider text-slate-400">or jump right in</span>
+          <div class="flex-grow border-t border-slate-200"></div>
+        </div>
+
+        <!-- Pre-loaded / Continue Card -->
+        <button id="btnContinueLesson" class="duo-card-3d w-full rounded-2xl border-2 border-slate-200 bg-slate-50/70 hover:bg-white p-4 flex items-center justify-between gap-3 text-left">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-600" id="welcomeContinueLabel">Ready-Made Chapter</div>
+            <div class="font-extrabold text-slate-900 text-base deva truncate mt-0.5" id="welcomeContinueTitle">पाठः ७: स्वभावो दुरतिक्रमः (87 Cards)</div>
+            <div class="text-xs text-slate-500 mt-0.5" id="welcomeContinueStats">Marathi &amp; English meanings • Synonyms • Opposites • Sandhis</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 1: LEARN PATH (UNIFIED SCENIC ADVENTURE MAP) -->
+    <section id="viewLearn" class="hidden space-y-4">
+      <!-- Compact Lesson & Quick-Drill Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <select id="lessonSelect" class="w-full sm:w-auto max-w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 font-bold text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 deva"></select>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span class="text-xs font-extrabold text-emerald-600" id="lessonMasteryText">0 / 0 Mastered</span>
+            <div class="w-24 h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+              <div id="lessonMasteryBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100">
+          <button id="btnMistakeWorkout" class="duo-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-extrabold text-xs bg-rose-500 hover:bg-rose-600 text-white disabled:opacity-45 disabled:cursor-not-allowed">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Mistake Workout</span>
+            <span id="mistakeBadge" class="px-1.5 py-0.5 rounded-full text-[10px] bg-white/25">0</span>
+          </button>
+          <button id="btnSmartReview" class="duo-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-extrabold text-xs bg-indigo-600 hover:bg-indigo-700 text-white">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Smart Mix (6)</span>
+          </button>
+          <div class="ml-auto flex items-center gap-2 text-[11px] font-bold text-slate-500">
+            <span id="dailyGoalText">Today: 0/30 XP</span>
+            <div class="w-16 h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+              <div id="dailyGoalBar" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unified Scenic Learning Map -->
+      <div id="unitsContainer" class="relative rounded-3xl border border-emerald-200/80 overflow-hidden shadow-sm bg-gradient-to-b from-sky-100 via-emerald-50 to-amber-50"></div>
+    </section>
+
+    <!-- TAB 2: WORD BANK -->
+    <section id="viewBank" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div class="flex flex-wrap gap-1.5" id="bankFilters">
+          <button data-filter="all" class="bank-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white">All</button>
+          <button data-filter="vocab" class="bank-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">पाठ्यशब्दकोशः (Marathi &amp; English)</button>
+          <button data-filter="synonym" class="bank-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">पर्यायपदानि (Synonyms)</button>
+          <button data-filter="antonym" class="bank-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">विलोमपदानि (Opposites)</button>
+          <button data-filter="sandhi" class="bank-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">सन्धिः (Sandhi)</button>
+          <button data-filter="lakara" class="bank-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">लकाराः (Tenses)</button>
+          <button data-filter="prashna" class="bank-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">प्रश्ननिर्माणम्</button>
+          <button data-filter="subhashita" class="bank-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">सुभाषितानि (Verses)</button>
+          <button data-filter="sentence" class="bank-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">वाक्यरचना (Sentences)</button>
+          <button data-filter="weak" class="bank-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-600 hover:bg-rose-100">Missed / Weak</button>
+        </div>
+        <button id="btnResetProgress" class="text-xs font-bold text-slate-400 hover:text-rose-600 self-end sm:self-center">Reset Progress</button>
+      </div>
+      <div id="bankList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- TAB 3: IMPORT PDF / TEXT -->
+    <section id="viewImport" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div>
+          <h2 class="font-extrabold text-slate-900 text-lg">Create Lesson from Textbook PDF</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Upload any Sanskrit chapter PDF (or paste text). The parser automatically extracts synonyms (<span class="deva">पर्यायपदानि</span>), opposites (<span class="deva">विलोमपदानि</span>), and sandhi splits (<span class="deva">+</span>) into zero-typing quizzes.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label for="pdfFileInput" class="border-2 border-dashed border-emerald-300 bg-emerald-50/50 hover:bg-emerald-50 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition">
+            <i data-lucide="file-text" class="w-8 h-8 text-emerald-600 mb-2"></i>
+            <span class="font-bold text-sm text-slate-800">Choose Textbook PDF</span>
+            <span class="text-xs text-slate-500 mt-1" id="pdfFileName">Supports Devanagari &amp; Marathi/English PDFs</span>
+            <input id="pdfFileInput" type="file" accept="application/pdf,.pdf" class="hidden" />
+          </label>
+
+          <div class="flex flex-col gap-2">
+            <label for="pasteTextInput" class="text-xs font-bold uppercase tracking-wider text-slate-400">Or Paste Chapter Lines</label>
+            <textarea id="pasteTextInput" rows="4" placeholder="Example:&#10;वृक्षः - तरुः, पादपः&#10;सुखम् - दुःखम्&#10;गृहाणेमाम्   गृहाण + इमाम्   गुण सन्धिः" class="w-full rounded-xl border border-slate-200 p-3 text-xs deva focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            <button id="btnParseText" class="duo-btn py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold self-end">
+              Extract Cards from Text
+            </button>
+          </div>
+        </div>
+
+        <div id="importStatus" class="hidden text-xs font-semibold px-3 py-2 rounded-xl"></div>
+
+        <!-- Preview Extracted Cards -->
+        <div id="importPreviewBox" class="hidden space-y-3 pt-2 border-t border-slate-200">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex-1">
+              <label for="newLessonTitle" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Lesson Name</label>
+              <input id="newLessonTitle" type="text" value="New Textbook Lesson" class="w-full sm:w-80 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold deva focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <button id="btnSaveImportedLesson" class="duo-btn duo-green-3d py-2.5 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm">
+              Save &amp; Play Lesson
+            </button>
+          </div>
+          <div class="text-xs font-bold text-slate-500" id="importCountLabel">0 cards detected</div>
+          <div id="importPreviewList" class="max-h-64 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2 pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ANIMATED STORY THEATER -->
+    <section id="viewStory" class="hidden max-w-2xl mx-auto space-y-4 animate-pop">
+      <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+        <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-5 py-4 flex items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-100">Animated Lesson Theater</span>
+            <h2 class="font-extrabold text-lg deva">स्वभावो दुरतिक्रमः</h2>
+          </div>
+          <span id="storySceneCounter" class="text-xs font-extrabold px-3 py-1 rounded-full bg-white/20">Scene 1 / 6</span>
+        </div>
+
+        <!-- SVG Animated Stage -->
+        <div id="storyStage" class="relative h-56 sm:h-64 bg-gradient-to-b from-sky-100 via-emerald-50 to-amber-50 flex items-center justify-center overflow-hidden border-b border-slate-200 p-4"></div>
+
+        <!-- Story Text & Controls -->
+        <div class="p-5 space-y-4">
+          <div class="space-y-1.5 text-center">
+            <div id="storySanskrit" class="text-lg sm:text-xl font-extrabold text-slate-900 deva"></div>
+            <div id="storyMarathi" class="text-sm font-bold text-emerald-700 deva"></div>
+            <div id="storyEnglish" class="text-xs text-slate-500"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center sm:justify-between gap-2 pt-2">
+            <button id="btnStoryPrev" class="duo-btn px-4 py-2.5 rounded-xl border-2 border-slate-200 font-extrabold text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-1">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              <span>Prev</span>
+            </button>
+            <div class="flex items-center gap-2">
+              <button id="btnStoryNarrate" class="duo-btn px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-xs">
+                <i data-lucide="volume-2" class="w-4 h-4"></i>
+                <span id="storyNarrateLabel">Narrate</span>
+              </button>
+              <button id="btnStoryPlay" class="duo-btn duo-green-3d px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs flex items-center gap-1.5">
+                <i data-lucide="play" class="w-4 h-4" id="storyPlayIcon"></i>
+                <span id="storyPlayLabel">Auto-Play</span>
+              </button>
+            </div>
+            <button id="btnStoryNext" class="duo-btn px-4 py-2.5 rounded-xl border-2 border-slate-200 font-extrabold text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-1">
+              <span>Next</span>
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTIVE QUIZ VIEW -->
+    <section id="viewQuiz" class="hidden max-w-2xl mx-auto">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col min-h-[480px]">
+        <!-- Quiz Top Bar -->
+        <div class="px-5 pt-4 pb-3 border-b border-slate-100 flex items-center gap-3">
+          <button id="btnExitQuiz" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-700" title="Exit Round" aria-label="Exit Round">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+          <div class="flex-1 h-3.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="quizProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs font-extrabold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
+            <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+            <span id="quizRoundXp">+0</span>
+          </div>
+        </div>
+
+        <!-- Quiz Body -->
+        <div id="quizBody" class="flex-1 p-5 sm:p-7 flex flex-col justify-between gap-5">
+          <!-- Dynamic question content rendered here -->
+        </div>
+
+        <!-- Quiz Feedback Footer -->
+        <div id="quizFooter" class="hidden px-5 py-4 border-t transition-colors">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div id="feedbackIcon" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 mt-0.5"></div>
+              <div>
+                <div id="feedbackTitle" class="font-extrabold text-base"></div>
+                <div id="feedbackDetail" class="text-xs sm:text-sm mt-0.5 deva"></div>
+              </div>
+            </div>
+            <button id="btnNextQuestion" class="duo-btn py-2.5 px-6 rounded-xl font-extrabold text-sm text-white shrink-0">
+              Continue
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROUND COMPLETE SUMMARY -->
+    <section id="viewSummary" class="hidden max-w-lg mx-auto">
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 text-center shadow-sm space-y-5 animate-pop">
+        <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+          <i data-lucide="trophy" class="w-9 h-9"></i>
+        </div>
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Round Complete!</h2>
+          <p class="text-sm text-slate-500 mt-1" id="summarySubtitle">Every missed word was re-queued and conquered.</p>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+            <div class="text-xs font-bold text-amber-600 uppercase">XP Earned</div>
+            <div class="text-xl font-extrabold text-amber-700 mt-0.5" id="summaryXp">+0</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+            <div class="text-xs font-bold text-emerald-600 uppercase">Accuracy</div>
+            <div class="text-xl font-extrabold text-emerald-700 mt-0.5" id="summaryAcc">0%</div>
+          </div>
+          <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3">
+            <div class="text-xs font-bold text-indigo-600 uppercase">Mastered</div>
+            <div class="text-xl font-extrabold text-indigo-700 mt-0.5" id="summaryMastered">0</div>
+          </div>
+        </div>
+        <!-- Reward Spin Wheel Card -->
+        <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700">Round Reward Wheel</span>
+            <span class="text-xs font-bold text-amber-600" id="wheelResultText">Spin to win XP or rare Streak Freeze!</span>
+          </div>
+          <div class="relative w-48 h-48 mx-auto">
+            <div class="absolute -top-2 left-1/2 -translate-x-1/2 z-10 w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[16px] border-t-slate-900"></div>
+            <canvas id="rewardWheelCanvas" width="192" height="192" class="w-48 h-48 rounded-full shadow-md"></canvas>
+          </div>
+          <button id="btnSpinWheel" class="duo-btn w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-sm">
+            Spin Reward Wheel!
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+          <button id="btnSummaryHome" class="duo-btn flex-1 py-3 px-4 rounded-xl border-2 border-slate-200 font-extrabold text-sm text-slate-700 hover:bg-slate-50">
+            Back to Path
+          </button>
+          <button id="btnSummaryMistakes" class="duo-btn duo-green-3d flex-1 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm">
+            Next Smart Round
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Save & Backup Modal -->
+  <div id="saveModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 max-w-md w-full p-5 sm:p-6 shadow-xl space-y-4 animate-pop">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="save" class="w-4 h-4"></i>
+          </div>
+          <h2 class="font-extrabold text-slate-900 text-base">Save &amp; Backup Progress</h2>
+        </div>
+        <button id="btnCloseSaveModal" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-700" aria-label="Close">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-500">Your XP, streaks, mistake history, and imported lessons auto-save in this browser. Download a backup file to keep your progress safe across devices or share custom lessons.</p>
+
+      <div class="bg-slate-50 rounded-2xl border border-slate-200 p-3.5 text-xs space-y-1">
+        <div class="flex justify-between font-bold text-slate-700">
+          <span>Auto-save status:</span>
+          <span class="text-emerald-600" id="modalSaveStatus">Active</span>
+        </div>
+        <div class="flex justify-between text-slate-500">
+          <span>Saved lessons:</span>
+          <span class="font-bold text-slate-700" id="modalLessonCount">1</span>
+        </div>
+        <div class="flex justify-between text-slate-500">
+          <span>Tracked words:</span>
+          <span class="font-bold text-slate-700" id="modalTrackedCount">0</span>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <button id="btnDownloadBackup" class="duo-btn duo-green-3d w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Download Backup (.json)</span>
+        </button>
+
+        <label for="restoreBackupInput" class="duo-btn w-full py-2.5 px-4 rounded-xl border-2 border-slate-200 hover:bg-slate-50 text-slate-700 font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+          <span>Restore from Backup (.json)</span>
+          <input id="restoreBackupInput" type="file" accept="application/json,.json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 max-w-md w-full p-5 sm:p-6 shadow-xl space-y-4 animate-pop">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </div>
+          <h2 class="font-extrabold text-slate-900 text-base" id="settingsTitle">Settings</h2>
+        </div>
+        <button id="btnCloseSettings" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-700" aria-label="Close">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Dark Mode Toggle -->
+      <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+        <div>
+          <div class="font-bold text-sm text-slate-900" id="lblDarkMode">Dark Mode</div>
+          <div class="text-xs text-slate-500">Easy on the eyes for night study</div>
+        </div>
+        <button id="btnToggleDark" class="px-3.5 py-1.5 rounded-xl font-extrabold text-xs bg-slate-900 text-white">Off</button>
+      </div>
+
+      <!-- App Language Selector -->
+      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+        <div class="font-bold text-sm text-slate-900" id="lblAppLang">App Language</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button data-lang="en" class="lang-btn py-2 rounded-xl text-xs font-extrabold border-2 border-emerald-500 bg-emerald-50 text-emerald-700">English</button>
+          <button data-lang="mr" class="lang-btn py-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-700 deva">मराठी</button>
+          <button data-lang="hi" class="lang-btn py-2 rounded-xl text-xs font-extrabold border-2 border-slate-200 bg-white text-slate-700 deva">हिन्दी</button>
+        </div>
+      </div>
+
+      <!-- Daily Study Reminder & Notifications -->
+      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-sm text-slate-900">Daily Study Reminder</div>
+            <div class="text-xs text-slate-500">Get notified to protect your daily streak</div>
+          </div>
+          <button id="btnToggleReminder" class="px-3 py-1.5 rounded-xl font-extrabold text-xs bg-slate-900 text-white">Enable</button>
+        </div>
+        <button id="btnDownloadCalendarReminder" class="w-full py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5">
+          <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-emerald-600"></i>
+          <span>Add Daily 7:00 PM Phone Calendar Alert</span>
+        </button>
+      </div>
+
+      <!-- Version Info -->
+      <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="font-extrabold text-xs uppercase tracking-wider text-emerald-700">Current Version</span>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold">V4.3.1</span>
+        </div>
+        <p class="text-xs text-slate-600">Includes Splash Intro, Dark Mode, EN/MR/HI UI, 9th Std Lakāra Tenses (लट्, लङ्, लृट्, लोट्), Prashna Nirmanam, Tap Sentences, Story Narration, &amp; 7-Day Revision Tests.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install App Modal (PWA / Home Screen Guide) -->
+  <div id="installModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 max-w-md w-full p-5 sm:p-6 shadow-xl space-y-4 animate-pop">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="smartphone" class="w-4 h-4"></i>
+          </div>
+          <h2 class="font-extrabold text-slate-900 text-base">Install पाठशाला on Phone</h2>
+        </div>
+        <button id="btnCloseInstallModal" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-700" aria-label="Close">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500">Add this app to your phone's home screen so it opens full-screen like a Play Store app—for ₹0!</p>
+      <button id="btnTriggerNativeInstall" class="hidden duo-btn duo-green-3d w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm">
+        Install App Now
+      </button>
+      <div class="space-y-2 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+        <div><strong class="text-slate-800">Android (Chrome):</strong> Tap the <strong>⋮</strong> menu (top-right) → <strong>Add to Home screen</strong> → <strong>Install</strong>.</div>
+        <div><strong class="text-slate-800">iPhone (Safari):</strong> Tap the <strong>Share</strong> icon → <strong>Add to Home Screen</strong>.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    // =========================================================
+    // 1. GROUNDED LESSON 7 DATA (स्वभावो दुरतिक्रमः)
+    // =========================================================
+    const LESSON_7_DATA = {
+      id: "lesson_7_svabhavo",
+      title: "पाठः ७: स्वभावो दुरतिक्रमः",
+      cards: [
+        // Lesson Vocabulary (पाठ्यशब्दकोशः - Marathi & English + Sentence - 24)
+        { id: "voc_1", type: "vocab", prompt: "तीरे", answer: "तीरावर / काठावर • on the bank", hook: "Sentence: भागीरथ्याः तीरे आसीत् एकमाश्रमस्थानम् ।" },
+        { id: "voc_2", type: "vocab", prompt: "मुनिश्रेष्ठः", answer: "श्रेष्ठ मुनी • best of sages", hook: "Sentence: तत्र याज्ञवल्क्यो मुनिश्रेष्ठः अवर्तत ।" },
+        { id: "voc_3", type: "vocab", prompt: "न्यग्रोधवृक्षः", answer: "वडाचे झाड • banyan tree", hook: "Sentence: सः न्यग्रोधवृक्षस्य छायायाम् उपविष्टः ।" },
+        { id: "voc_4", type: "vocab", prompt: "उपविष्टः", answer: "बसलेला • seated / sitting", hook: "Sentence: न्यग्रोधवृक्षस्य छायायाम् उपविष्टः ।" },
+        { id: "voc_5", type: "vocab", prompt: "श्येनः", answer: "ससाणा • hawk / falcon", hook: "Sentence: श्येनस्य मुखात् परिभ्रष्टा मूषिका ।" },
+        { id: "voc_6", type: "vocab", prompt: "परिभ्रष्टा", answer: "खाली पडलेली • fallen down / slipped", hook: "Sentence: श्येनस्य मुखात् परिभ्रष्टा काचन मूषिका ।" },
+        { id: "voc_7", type: "vocab", prompt: "मूषिका", answer: "उंदरी • female mouse", hook: "Sentence: काचन मूषिका तस्याङ्केऽपतत् ।" },
+        { id: "voc_8", type: "vocab", prompt: "अङ्कः", answer: "मांडी • lap", hook: "Sentence: मूषिका तस्य अङ्के अपतत् ।" },
+        { id: "voc_9", type: "vocab", prompt: "तपोबलम्", answer: "तपोबल / तपाचे सामर्थ्य • power of penance", hook: "Sentence: सः तां तपोबलेन कन्यकां कृत्वा..." },
+        { id: "voc_10", type: "vocab", prompt: "दुहिता", answer: "मुलगी • daughter", hook: "Sentence: प्रिये! गृहाणेमां दुहितरम् ।" },
+        { id: "voc_11", type: "vocab", prompt: "प्रयत्नेन", answer: "काळजीपूर्वक / प्रयत्नाने • with care / effort", hook: "Sentence: इमां दुहितरं प्रयत्नेन च पालय ।" },
+        { id: "voc_12", type: "vocab", prompt: "पालय", answer: "पालनपोषण कर • nurture / protect", hook: "Sentence: प्रयत्नेन च पालय ।" },
+        { id: "voc_13", type: "vocab", prompt: "विवाहयोग्या", answer: "विवाहयोग्य • of marriageable age", hook: "Sentence: विवाहयोग्यां तां दृष्ट्वा कान्ता भर्तारमभाषत ।" },
+        { id: "voc_14", type: "vocab", prompt: "निश्चिन्तः", answer: "निश्चिंत / काळजीमुक्त • worry-free", hook: "Sentence: योग्याय वराय समर्प्य निश्चिन्तो भव ।" },
+        { id: "voc_15", type: "vocab", prompt: "सदृशः", answer: "सारखा / योग्य • suitable / similar", hook: "Sentence: अहमेनां सदृशाय वराय प्रयच्छामि ।" },
+        { id: "voc_16", type: "vocab", prompt: "आह्वयत्", answer: "बोलावले • summoned / called", hook: "Sentence: ततः सः सवितारमाह्वयत् ।" },
+        { id: "voc_17", type: "vocab", prompt: "तत्क्षणमेव", answer: "त्याच क्षणी • at that very moment", hook: "Sentence: मन्त्रप्रभावात् तत्क्षणमेव सविता समागत्य..." },
+        { id: "voc_18", type: "vocab", prompt: "रोचते", answer: "आवडतो • pleases / likes", hook: "Sentence: किं तुभ्यमयं रोचते त्रैलोक्यदीपकः ?" },
+        { id: "voc_19", type: "vocab", prompt: "अतिदहनम्", answer: "अतिशय उष्ण • excessive heat / burning", hook: "Sentence: अतिदहनमेनम् नाभिलषामि ।" },
+        { id: "voc_20", type: "vocab", prompt: "अतिचपलः", answer: "अतिशय चंचल • very restless / fickle", hook: "Sentence: मेघेन प्रेषितं वायुम् अतिचपलः इति अनिन्दत् ।" },
+        { id: "voc_21", type: "vocab", prompt: "अधोमुखी", answer: "खाली मान घालून • looking down (shyly)", hook: "Sentence: कन्यका तं स्वसदृशममन्यत अधोमुखी चाजायत ।" },
+        { id: "voc_22", type: "vocab", prompt: "उत्सृज्य", answer: "नाकारून / सोडून • having abandoned", hook: "Sentence: सूर्यं भर्तारमुत्सृज्य पर्जन्यं मारुतं गिरिम् ।" },
+        { id: "voc_23", type: "vocab", prompt: "स्वभावः", answer: "स्वभाव / मूळ प्रवृत्ती • innate nature", hook: "Sentence: स्वजातिं मूषिका प्राप्ता स्वभावो दुरतिक्रमः ।" },
+        { id: "voc_24", type: "vocab", prompt: "दुरतिक्रमः", answer: "मात करण्यास कठीण • hard to overcome", hook: "Sentence: स्वभावो दुरतिक्रमः ।" },
+
+        { id: "voc_25", type: "vocab", prompt: "भागीरथी", answer: "गंगा नदी • River Ganga", hook: "Sentence: भागीरथ्याः तीरे आसीत् एकमाश्रमस्थानम् ।" },
+        { id: "voc_26", type: "vocab", prompt: "आश्रमस्थानम्", answer: "आश्रम / मुनींचे निवासस्थान • hermitage", hook: "Sentence: भागीरथ्याः तीरे आसीत् एकमाश्रमस्थानम् ।" },
+        { id: "voc_27", type: "vocab", prompt: "अवर्तत", answer: "राहत होते • lived / resided", hook: "Sentence: तत्र याज्ञवल्क्यो मुनिश्रेष्ठः अवर्तत ।" },
+        { id: "voc_28", type: "vocab", prompt: "सविता", answer: "सूर्य • the Sun", hook: "Sentence: ततः सः सवितारमाह्वयत् ।" },
+        { id: "voc_29", type: "vocab", prompt: "प्रिये", answer: "प्रिय पत्नी • dear / beloved", hook: "Sentence: पत्नीमवदत् प्रिये! गृहाणेमां दुहितरम् ।" },
+        { id: "voc_30", type: "vocab", prompt: "लालिता", answer: "लाडाने वाढवलेली • cherished / nurtured", hook: "Sentence: अथ तया लालिता सा अष्टादशवर्षीया अजायत ।" },
+        { id: "voc_31", type: "vocab", prompt: "अष्टादशवर्षीया", answer: "अठरा वर्षांची • eighteen years old", hook: "Sentence: सा अष्टादशवर्षीया अजायत ।" },
+        { id: "voc_32", type: "vocab", prompt: "दृष्ट्वा", answer: "पाहून • having seen", hook: "Sentence: विवाहयोग्यां तां दृष्ट्वा कान्ता भर्तारमभाषत ।" },
+        { id: "voc_33", type: "vocab", prompt: "कान्ता", answer: "पत्नी • wife / beloved", hook: "Sentence: विवाहयोग्यां तां दृष्ट्वा कान्ता भर्तारमभाषत ।" },
+        { id: "voc_34", type: "vocab", prompt: "समर्प्य", answer: "देऊन / अर्पण करून • having offered", hook: "Sentence: योग्याय वराय समर्प्य निश्चिन्तो भव ।" },
+        { id: "voc_35", type: "vocab", prompt: "साधूक्तम्", answer: "योग्य बोललीस • well said", hook: "Sentence: मुनिः अवदत् साधूक्तं भवत्या ।" },
+        { id: "voc_36", type: "vocab", prompt: "मन्त्रप्रभावात्", answer: "मंत्राच्या प्रभावाने • by power of mantra", hook: "Sentence: मन्त्रप्रभावात् तत्क्षणमेव सविता समागत्य..." },
+        { id: "voc_37", type: "vocab", prompt: "त्रैलोक्यदीपकः", answer: "तिन्ही लोकांचा दिवा (सूर्य) • lamp of 3 worlds", hook: "Sentence: किं तुभ्यमयं रोचते त्रैलोक्यदीपकः ?" },
+        { id: "voc_38", type: "vocab", prompt: "अभ्यधिकः", answer: "अधिक शक्तिशाली • greater / superior", hook: "Sentence: तव अपेक्षया अभ्यधिकः अस्ति कश्चित् ?" },
+        { id: "voc_39", type: "vocab", prompt: "आच्छादकः", answer: "झाकणारा • coverer / eclipsing", hook: "Sentence: मेघः ममाप्याच्छादकः ।" },
+        { id: "voc_40", type: "vocab", prompt: "कृष्णवर्णः", answer: "काळ्या रंगाचा • dark / black-colored", hook: "Sentence: तं दृष्ट्वा कृष्णवर्णः अयम् इत्यनिन्दत् सा ।" },
+        { id: "voc_41", type: "vocab", prompt: "अनिन्दत्", answer: "निंदा केली / नाकारले • criticized / rejected", hook: "Sentence: अतिचपलः इति सा अनिन्दत् ।" },
+        { id: "voc_42", type: "vocab", prompt: "स्तुतिमकरोत्", answer: "स्तुती केली • praised", hook: "Sentence: गिरिवरः मूषकस्य स्तुतिमकरोत् ।" },
+        { id: "voc_43", type: "vocab", prompt: "पर्जन्यः", answer: "मेघ / पाऊस • rain cloud", hook: "Sentence: सूर्यं भर्तारमुत्सृज्य पर्जन्यं मारुतं गिरिम् ।" },
+        { id: "voc_44", type: "vocab", prompt: "मारुतः", answer: "वायू / वारा • wind", hook: "Sentence: पर्जन्यं मारुतं गिरिम् ।" },
+
+        // Synonyms (पर्यायपदानि - 16)
+        { id: "syn_1", type: "synonym", prompt: "तीरे", answer: "तटे", alts: ["तटे"], meaning: "on the bank / shore", hook: "Both mean riverbank (भागीरथ्याः तीरे)" },
+        { id: "syn_2", type: "synonym", prompt: "आश्रमः", answer: "मुनिनिवासः", alts: ["मुनिनिवासः"], meaning: "hermitage", hook: "मुनि (sage) + निवासः (home)" },
+        { id: "syn_3", type: "synonym", prompt: "मुनिः", answer: "ऋषिः", alts: ["ऋषिः", "तपस्वी"], meaning: "sage", hook: "ऋषिः / तपस्वी = ascetic sage" },
+        { id: "syn_4", type: "synonym", prompt: "न्यग्रोधः", answer: "वटवृक्षः", alts: ["वटवृक्षः"], meaning: "banyan tree", hook: "वटवृक्षः = banyan tree" },
+        { id: "syn_5", type: "synonym", prompt: "वृक्षः", answer: "तरुः", alts: ["तरुः", "पादपः"], meaning: "tree", hook: "पादपः = drinks with its feet (roots)" },
+        { id: "syn_6", type: "synonym", prompt: "कन्या", answer: "दुहिता", alts: ["दुहिता", "पुत्री"], meaning: "daughter / girl", hook: "दुहिता / पुत्री = daughter" },
+        { id: "syn_7", type: "synonym", prompt: "पत्नी", answer: "भार्या", alts: ["भार्या", "जाया"], meaning: "wife", hook: "भार्या / जाया = wife" },
+        { id: "syn_8", type: "synonym", prompt: "भर्ता", answer: "पतिः", alts: ["पतिः", "स्वामी"], meaning: "husband", hook: "पतिः / स्वामी = husband / lord" },
+        { id: "syn_9", type: "synonym", prompt: "मेघः", answer: "जलदः", alts: ["जलदः", "घनः"], meaning: "cloud", hook: "जल + द = water-giver; घनः = dense cloud" },
+        { id: "syn_10", type: "synonym", prompt: "सूर्यः", answer: "भास्करः", alts: ["रविः", "आदित्यः", "भास्करः"], meaning: "sun", hook: "भास्करः = light-maker; रविः, आदित्यः" },
+        { id: "syn_11", type: "synonym", prompt: "वायुः", answer: "पवनः", alts: ["पवनः", "अनिलः"], meaning: "wind", hook: "पवनः / अनिलः = wind (अनिल vs अनल fire!)" },
+        { id: "syn_12", type: "synonym", prompt: "पर्वतः", answer: "गिरिः", alts: ["गिरिः", "शैलः"], meaning: "mountain", hook: "गिरिः / शैलः = mountain" },
+        { id: "syn_13", type: "synonym", prompt: "गिरिवरः", answer: "पर्वतराजः", alts: ["पर्वतराजः"], meaning: "king of mountains", hook: "गिरि + वर (best) = पर्वतराजः" },
+        { id: "syn_14", type: "synonym", prompt: "अवनिः", answer: "वसुन्धरा", alts: ["वसुन्धरा", "पृथिवी"], meaning: "earth", hook: "वसुन्धरा = bearer of wealth (earth)" },
+        { id: "syn_15", type: "synonym", prompt: "पर्जन्यः", answer: "वारिदः", alts: ["वारिदः", "मेघः"], meaning: "raincloud", hook: "वारि (water) + द (giver) = cloud" },
+        { id: "syn_16", type: "synonym", prompt: "विवाहः", answer: "परिणयः", alts: ["परिणयः", "पाणिग्रहणम्"], meaning: "marriage", hook: "पाणि (hand) + ग्रहणम् (taking) = marriage" },
+
+        // Antonyms (विलोमपदानि - 20)
+        { id: "ant_1", type: "antonym", prompt: "श्रेष्ठः", answer: "कनिष्ठः", meaning: "best / eldest ↔ youngest / lowest", hook: "श्रेष्ठ (best) ↔ कनिष्ठ (junior/least)" },
+        { id: "ant_2", type: "antonym", prompt: "छाया", answer: "आतपः", meaning: "shade ↔ sunlight / heat", hook: "छाया (shade) ↔ आतपः (sun-heat)" },
+        { id: "ant_3", type: "antonym", prompt: "योग्यः", answer: "अयोग्यः", meaning: "worthy ↔ unworthy", hook: "अ- prefix negates योग्यः" },
+        { id: "ant_4", type: "antonym", prompt: "सदृशः", answer: "असदृशः", meaning: "similar ↔ dissimilar", hook: "अ- prefix negates सदृशः" },
+        { id: "ant_5", type: "antonym", prompt: "अभ्यधिकः", answer: "न्यूनः", meaning: "more / greater ↔ less", hook: "अधिक (more) ↔ न्यून (less)" },
+        { id: "ant_6", type: "antonym", prompt: "कृष्णः", answer: "श्वेतः", meaning: "black / dark ↔ white", hook: "कृष्ण (dark) ↔ श्वेत (white)" },
+        { id: "ant_7", type: "antonym", prompt: "कठोरः", answer: "कोमलः", meaning: "hard ↔ soft", hook: "कठोर (hard) ↔ कोमल (soft)" },
+        { id: "ant_8", type: "antonym", prompt: "जडः", answer: "चेतनः", meaning: "inanimate / dull ↔ conscious / living", hook: "जड (inert) ↔ चेतन (living/conscious)" },
+        { id: "ant_9", type: "antonym", prompt: "चपलः", answer: "स्थिरः", meaning: "restless ↔ steady", hook: "चपल (flickering) ↔ स्थिर (still)" },
+        { id: "ant_10", type: "antonym", prompt: "दहनम्", answer: "शीतलता", meaning: "burning / heat ↔ coolness", hook: "दहन (burning) ↔ शीतलता (coolness)" },
+        { id: "ant_11", type: "antonym", prompt: "इच्छति", answer: "अनिच्छति", meaning: "desires ↔ does not desire", hook: "अन्- prefix before vowel इ" },
+        { id: "ant_12", type: "antonym", prompt: "आगच्छति", answer: "गच्छति", meaning: "comes ↔ goes", hook: "आ + गच्छति (comes) ↔ गच्छति (goes)" },
+        { id: "ant_13", type: "antonym", prompt: "गृह्णाति", answer: "त्यजति", meaning: "takes / accepts ↔ abandons", hook: "त्यजति = gives up (like त्याग)" },
+        { id: "ant_14", type: "antonym", prompt: "उन्नतः", answer: "अवनतः", meaning: "high / raised ↔ bowed / low", hook: "उत् (up) ↔ अव (down)" },
+        { id: "ant_15", type: "antonym", prompt: "विपन्नः", answer: "सम्पन्नः", meaning: "distressed ↔ prosperous", hook: "विपन्न (in trouble) ↔ सम्पन्न (prosperous)" },
+        { id: "ant_16", type: "antonym", prompt: "प्रकाशः", answer: "अन्धकारः", meaning: "light ↔ darkness", hook: "प्रकाश (light) ↔ अन्धकार (darkness)" },
+        { id: "ant_17", type: "antonym", prompt: "समीपम्", answer: "दूरम्", meaning: "near ↔ far", hook: "समीप (near) ↔ दूर (far)" },
+        { id: "ant_18", type: "antonym", prompt: "पूर्वम्", answer: "पश्चात्", meaning: "before ↔ after", hook: "पूर्वम् (before) ↔ पश्चात् (after)" },
+        { id: "ant_19", type: "antonym", prompt: "सत्वरम्", answer: "मन्दम्", meaning: "swiftly ↔ slowly", hook: "सत्वरम् (quickly) ↔ मन्दम् (slowly)" },
+        { id: "ant_20", type: "antonym", prompt: "लघुः", answer: "गुरुः", meaning: "light / small ↔ heavy / great", hook: "लघु (small/light) ↔ गुरु (heavy/great)" },
+
+        // Sandhis (सन्धिः - 27 unique)
+        { id: "snd_1", type: "sandhi", prompt: "एकमाश्रमस्थानम्", parts: ["एकम्", "आश्रमस्थानम्"], answer: "एकम् + आश्रमस्थानम्", rule: "व्यञ्जन / संयोगः", hook: "म् + आ = मा" },
+        { id: "snd_2", type: "sandhi", prompt: "याज्ञवल्क्यो मुनिश्रेष्ठः", parts: ["याज्ञवल्क्यः", "मुनिश्रेष्ठः"], answer: "याज्ञवल्क्यः + मुनिश्रेष्ठः", rule: "विसर्ग सन्धिः", hook: "अः + मृदु व्यञ्जन (म) → ओ" },
+        { id: "snd_3", type: "sandhi", prompt: "छायायामुपविष्टः", parts: ["छायायाम्", "उपविष्टः"], answer: "छायायाम् + उपविष्टः", rule: "व्यञ्जन / संयोगः", hook: "म् + उ = मु" },
+        { id: "snd_4", type: "sandhi", prompt: "तस्याङ्केऽपतत्", parts: ["तस्य", "अङ्के", "अपतत्"], answer: "तस्य + अङ्के + अपतत्", rule: "सवर्णदीर्घ + पूर्वरूप", hook: "अ + अ = आ; ए + अ = एऽ" },
+        { id: "snd_5", type: "sandhi", prompt: "गृहाणेमाम्", parts: ["गृहाण", "इमाम्"], answer: "गृहाण + इमाम्", rule: "गुण सन्धिः", hook: "अ + इ = ए" },
+        { id: "snd_6", type: "sandhi", prompt: "साधूक्तम्", parts: ["साधु", "उक्तम्"], answer: "साधु + उक्तम्", rule: "सवर्णदीर्घ सन्धिः", hook: "उ + उ = ऊ" },
+        { id: "snd_7", type: "sandhi", prompt: "अहमेनाम्", parts: ["अहम्", "एनाम्"], answer: "अहम् + एनाम्", rule: "व्यञ्जन / संयोगः", hook: "म् + ए = मे" },
+        { id: "snd_8", type: "sandhi", prompt: "तत्क्षणमेव", parts: ["तत्क्षणम्", "एव"], answer: "तत्क्षणम् + एव", rule: "व्यञ्जन / संयोगः", hook: "म् + ए = मे" },
+        { id: "snd_9", type: "sandhi", prompt: "ममापि", parts: ["मम", "अपि"], answer: "मम + अपि", rule: "सवर्णदीर्घ सन्धिः", hook: "अ + अ = आ" },
+        { id: "snd_10", type: "sandhi", prompt: "तद्वचनम्", parts: ["तत्", "वचनम्"], answer: "तत् + वचनम्", rule: "व्यञ्जन सन्धिः (जश्त्व)", hook: "त् + व = द्व" },
+        { id: "snd_11", type: "sandhi", prompt: "तद्वचनमाकर्ण्य", parts: ["तद्वचनम्", "आकर्ण्य"], answer: "तद्वचनम् + आकर्ण्य", rule: "व्यञ्जन / संयोगः", hook: "म् + आ = मा" },
+        { id: "snd_12", type: "sandhi", prompt: "मेघमाह्वयत्", parts: ["मेघम्", "आह्वयत्"], answer: "मेघम् + आह्वयत्", rule: "व्यञ्जन / संयोगः", hook: "म् + आ = मा" },
+        { id: "snd_13", type: "sandhi", prompt: "मुनिराहूय", parts: ["मुनिः", "आहूय"], answer: "मुनिः + आहूय", rule: "विसर्ग सन्धिः", hook: "इः + आ → इरा" },
+        { id: "snd_14", type: "sandhi", prompt: "तामदर्शयत्", parts: ["ताम्", "अदर्शयत्"], answer: "ताम् + अदर्शयत्", rule: "व्यञ्जन / संयोगः", hook: "म् + अ = म" },
+        { id: "snd_15", type: "sandhi", prompt: "मनस्यचिन्तयत्", parts: ["मनसि", "अचिन्तयत्"], answer: "मनसि + अचिन्तयत्", rule: "यण् सन्धिः", hook: "इ + अ = य" },
+        { id: "snd_16", type: "sandhi", prompt: "भर्तारमभाषत", parts: ["भर्तारम्", "अभाषत"], answer: "भर्तारम् + अभाषत", rule: "व्यञ्जन / संयोगः", hook: "म् + अ = म" },
+        { id: "snd_17", type: "sandhi", prompt: "किमर्थमाहूतः", parts: ["किमर्थम्", "आहूतः"], answer: "किमर्थम् + आहूतः", rule: "व्यञ्जन / संयोगः", hook: "म् + आ = मा" },
+        { id: "snd_18", type: "sandhi", prompt: "परिणयैनाम्", parts: ["परिणय", "एनाम्"], answer: "परिणय + एनाम्", rule: "वृद्धि सन्धिः", hook: "अ + ए = ऐ" },
+        { id: "snd_19", type: "sandhi", prompt: "तुभ्यमयम्", parts: ["तुभ्यम्", "अयम्"], answer: "तुभ्यम् + अयम्", rule: "व्यञ्जन / संयोगः", hook: "म् + अ = म" },
+        { id: "snd_20", type: "sandhi", prompt: "नाभिलषामि", parts: ["न", "अभिलषामि"], answer: "न + अभिलषामि", rule: "सवर्णदीर्घ सन्धिः", hook: "अ + अ = आ" },
+        { id: "snd_21", type: "sandhi", prompt: "भास्करमभाषत", parts: ["भास्करम्", "अभाषत"], answer: "भास्करम् + अभाषत", rule: "व्यञ्जन / संयोगः", hook: "म् + अ = म" },
+        { id: "snd_22", type: "sandhi", prompt: "ममाप्याच्छादकः", parts: ["मम", "अपि", "आच्छादकः"], answer: "मम + अपि + आच्छादकः", rule: "सवर्णदीर्घ + यण्", hook: "अ + अ = आ; इ + आ = या" },
+        { id: "snd_23", type: "sandhi", prompt: "इत्यनिन्दत्", parts: ["इति", "अनिन्दत्"], answer: "इति + अनिन्दत्", rule: "यण् सन्धिः", hook: "इ + अ = य" },
+        { id: "snd_24", type: "sandhi", prompt: "स्तुतिमकरोत्", parts: ["स्तुतिम्", "अकरोत्"], answer: "स्तुतिम् + अकरोत्", rule: "व्यञ्जन / संयोगः", hook: "म् + अ = म" },
+        { id: "snd_25", type: "sandhi", prompt: "मूषकमाहूय", parts: ["मूषकम्", "आहूय"], answer: "मूषकम् + आहूय", rule: "व्यञ्जन / संयोगः", hook: "म् + आ = मा" },
+        { id: "snd_26", type: "sandhi", prompt: "स्वसदृशममन्यत", parts: ["स्वसदृशम्", "अमन्यत"], answer: "स्वसदृशम् + अमन्यत", rule: "व्यञ्जन / संयोगः", hook: "म् + अ = म" },
+        { id: "snd_27", type: "sandhi", prompt: "चाजायत", parts: ["च", "अजायत"], answer: "च + अजायत", rule: "सवर्णदीर्घ सन्धिः", hook: "अ + अ = आ" },
+
+        // प्रश्ननिर्माणम् (9th Std PDF Practice - 32)
+        { id: "pr_1", type: "prashna", prompt: "<u>बालकः</u> पठति ।", answer: "कः", options: ["कः", "कम्", "के", "का"], hook: "पुंल्लिङ्ग प्रथमा एकवचन → कः" },
+        { id: "pr_2", type: "prashna", prompt: "<u>सिंहौ</u> उच्चैः गर्जतः ।", answer: "कौ", options: ["कौ", "कः", "के", "कान्"], hook: "पुंल्लिङ्ग प्रथमा द्विवचन → कौ" },
+        { id: "pr_3", type: "prashna", prompt: "<u>अश्वाः</u> धावनसमये किमपि न खादन्ति ।", answer: "के", options: ["के", "कः", "कौ", "काः"], hook: "पुंल्लिङ्ग प्रथमा बहुवचन → के" },
+        { id: "pr_4", type: "prashna", prompt: "<u>वसुन्धरा</u> बहुरत्ना भवति ।", answer: "का", options: ["का", "कः", "काम्", "के"], hook: "स्त्रीलिङ्ग प्रथमा एकवचन → का" },
+        { id: "pr_5", type: "prashna", prompt: "<u>बालिकाः</u> विद्यालयं गच्छन्ति ।", answer: "काः", options: ["काः", "के", "का", "काभिः"], hook: "स्त्रीलिङ्ग प्रथमा बहुवचन → काः" },
+        { id: "pr_6", type: "prashna", prompt: "वृक्षात् <u>फलं</u> पतति ।", answer: "किम्", options: ["किम्", "कः", "कस्मात्", "का"], hook: "नपुंसकलिङ्ग प्रथमा एकवचन → किम्" },
+        { id: "pr_7", type: "prashna", prompt: "चञ्चलः वने <u>व्याघ्रं</u> दृष्टवान् ।", answer: "कम्", options: ["कम्", "कः", "केन", "कस्य"], hook: "पुंल्लिङ्ग द्वितीया एकवचन → कम्" },
+        { id: "pr_8", type: "prashna", prompt: "अध्यापिका <u>बालिकां</u> पाठयति ।", answer: "काम्", options: ["काम्", "का", "कया", "कस्यै"], hook: "स्त्रीलिङ्ग द्वितीया एकवचन → काम्" },
+        { id: "pr_9", type: "prashna", prompt: "<u>विद्यालयं</u> परितः वृक्षाः सन्ति ।", answer: "कम्", options: ["कम्", "कुत्र", "कस्मात्", "कस्य"], hook: "परितः योगे द्वितीया → कम्" },
+        { id: "pr_10", type: "prashna", prompt: "रमा <u>श्लोकं</u> पठति ।", answer: "कम्", options: ["कम्", "कः", "केन", "किमर्थम्"], hook: "पुंल्लिङ्ग द्वितीया एकवचन → कम्" },
+        { id: "pr_11", type: "prashna", prompt: "सः <u>बसयानेन</u> जयपुरं गच्छति ।", answer: "केन", options: ["केन", "कम्", "कस्मात्", "कुत्र"], hook: "तृतीया एकवचन → केन" },
+        { id: "pr_12", type: "prashna", prompt: "माता <u>पुत्रेण</u> सह आपणं गच्छति ।", answer: "केन", options: ["केन", "कः", "कस्य", "कस्मै"], hook: "सह योगे तृतीया → केन" },
+        { id: "pr_13", type: "prashna", prompt: "मीना <u>लेखन्या</u> पाठं लिखति ।", answer: "कया", options: ["कया", "काम्", "कस्याः", "केन"], hook: "स्त्रीलिङ्ग तृतीया एकवचन → कया" },
+        { id: "pr_14", type: "prashna", prompt: "आरक्षकः चोरं <u>दण्डेन</u> ताडयति ।", answer: "केन", options: ["केन", "कम्", "कस्मात्", "कति"], hook: "तृतीया एकवचन → केन" },
+        { id: "pr_15", type: "prashna", prompt: "<u>सूर्याय</u> नमः ।", answer: "कस्मै", options: ["कस्मै", "कस्य", "कस्मात्", "कः"], hook: "नमः योगे चतुर्थी → कस्मै" },
+        { id: "pr_16", type: "prashna", prompt: "पिता <u>बालिकायै</u> क्रीडनकानि आनयति ।", answer: "कस्यै", options: ["कस्यै", "कस्याः", "काम्", "कया"], hook: "स्त्रीलिङ्ग चतुर्थी एकवचन → कस्यै" },
+        { id: "pr_17", type: "prashna", prompt: "<u>सर्वेभ्यः</u> स्वस्ति ।", answer: "केभ्यः", options: ["केभ्यः", "केषाम्", "केषु", "के"], hook: "स्वस्ति योगे चतुर्थी बहुवचन → केभ्यः" },
+        { id: "pr_18", type: "prashna", prompt: "अध्यापकः गणितस्य पाठं <u>छात्रेभ्यः</u> बोधति ।", answer: "केभ्यः", options: ["केभ्यः", "केषाम्", "कान्", "कैः"], hook: "चतुर्थी बहुवचन → केभ्यः" },
+        { id: "pr_19", type: "prashna", prompt: "सिंहं <u>जालात्</u> बहिः निस्सारयत् ।", answer: "कस्मात्", options: ["कस्मात्", "कस्मिन्", "कस्य", "केन"], hook: "पञ्चमी एकवचन (वेगळे होणे) → कस्मात्" },
+        { id: "pr_20", type: "prashna", prompt: "जनाः <u>पर्वतेभ्यः</u> आनयन्ति ।", answer: "केभ्यः", options: ["केभ्यः", "केषु", "केषाम्", "कुत्र"], hook: "पञ्चमी बहुवचन → केभ्यः" },
+        { id: "pr_21", type: "prashna", prompt: "लता <u>वाटिकायाः</u> पुष्पाणि आनयति ।", answer: "कस्याः", options: ["कस्याः", "कस्यै", "कस्याम्", "काम्"], hook: "स्त्रीलिङ्ग पञ्चमी एकवचन → कस्याः" },
+        { id: "pr_22", type: "prashna", prompt: "पिता <u>कार्यालयात्</u> आगच्छति ।", answer: "कुतः", options: ["कुतः", "कुत्र", "कदा", "कथम्"], hook: "स्थानवाचक पञ्चमी (कुठून) → कुतः" },
+        { id: "pr_23", type: "prashna", prompt: "श्रीरामः <u>दशरथस्य</u> पुत्रः अस्ति ।", answer: "कस्य", options: ["कस्य", "कः", "कस्मै", "कस्मिन्"], hook: "पुंल्लिङ्ग षष्ठी एकवचन → कस्य" },
+        { id: "pr_24", type: "prashna", prompt: "इदं <u>रमायाः</u> गृहम् अस्ति ।", answer: "कस्याः", options: ["कस्याः", "कस्यै", "का", "कया"], hook: "स्त्रीलिङ्ग षष्ठी एकवचन → कस्याः" },
+        { id: "pr_25", type: "prashna", prompt: "व्याधः <u>नद्याः</u> जलेन पिपासाम् अशमत् ।", answer: "कस्याः", options: ["कस्याः", "कस्य", "कुतः", "कस्याम्"], hook: "स्त्रीलिङ्ग षष्ठी एकवचन → कस्याः" },
+        { id: "pr_26", type: "prashna", prompt: "पुस्तकं <u>स्यूते</u> अस्ति ।", answer: "कुत्र", options: ["कुत्र", "कदा", "कुतः", "कति"], hook: "स्थान सूचक सप्तमी (कुठे) → कुत्र" },
+        { id: "pr_27", type: "prashna", prompt: "<u>पुष्पेषु</u> चित्रपतङ्गाः डयन्ते ।", answer: "केषु", options: ["केषु", "केभ्यः", "केषाम्", "कैः"], hook: "सप्तमी बहुवचन → केषु" },
+        { id: "pr_28", type: "prashna", prompt: "सीता <u>भानुवासरे</u> पञ्चवादने आगच्छति ।", answer: "कदा", options: ["कदा", "कुत्र", "कति", "कथम्"], hook: "समय सूचक (केव्हा) → कदा" },
+        { id: "pr_29", type: "prashna", prompt: "भक्तः <u>ज्ञानार्थं</u> ध्यायति ।", answer: "किमर्थम्", options: ["किमर्थम्", "कथम्", "कदा", "कुतः"], hook: "उद्देश वाचक (कशाला) → किमर्थम्" },
+        { id: "pr_30", type: "prashna", prompt: "<u>दश</u> गजाः तरन्ति ।", answer: "कति", options: ["कति", "के", "कथम्", "कीदृशाः"], hook: "संख्या वाचक (किती) → कति" },
+        { id: "pr_31", type: "prashna", prompt: "अश्वाः <u>शीघ्रं</u> धावन्ति ।", answer: "कथम्", options: ["कथम्", "कदा", "कुत्र", "किमर्थम्"], hook: "रीति वाचक (कसे) → कथम्" },
+        { id: "pr_32", type: "prashna", prompt: "<u>श्वेतः</u> अश्वः तीव्रं धावति ।", answer: "कीदृशः", options: ["कीदृशः", "कः", "कति", "कथम्"], hook: "गुण वाचक (कसा) → कीदृशः" },
+
+        // वाक्यरचना (Tap-to-Build Sentences using Lesson 7 words - 8)
+        { id: "sent_1", type: "sentence", prompt: "भागीरथीच्या तीरावर आश्रम होता • On the bank of Bhagirathi was a hermitage", parts: ["भागीरथ्याः", "तीरे", "आश्रमः", "आसीत्"], answer: "भागीरथ्याः तीरे आश्रमः आसीत्", hook: "तीरे = तीरावर / on the bank" },
+        { id: "sent_2", type: "sentence", prompt: "मुनी वडाच्या झाडाच्या सावलीत बसले • The sage sat in the banyan's shade", parts: ["मुनिः", "वटवृक्षस्य", "छायायाम्", "उपविष्टः"], answer: "मुनिः वटवृक्षस्य छायायाम् उपविष्टः", hook: "उपविष्टः = बसलेला / seated" },
+        { id: "sent_3", type: "sentence", prompt: "ससाण्याच्या तोंडातून उंदरी पडली • A mouse fell from the hawk's mouth", parts: ["श्येनस्य", "मुखात्", "मूषिका", "अपतत्"], answer: "श्येनस्य मुखात् मूषिका अपतत्", hook: "श्येनस्य मुखात् = ससाण्याच्या तोंडातून" },
+        { id: "sent_4", type: "sentence", prompt: "तू काळजीपूर्वक मुलीचे पालनपोषण कर • Nurture the daughter with care", parts: ["त्वं", "प्रयत्नेन", "दुहितरं", "पालय"], answer: "त्वं प्रयत्नेन दुहितरं पालय", hook: "प्रयत्नेन = काळजीपूर्वक / with care" },
+        { id: "sent_5", type: "sentence", prompt: "त्यांनी त्याच क्षणी सूर्याला बोलावले • He immediately summoned the Sun", parts: ["सः", "तत्क्षणमेव", "सवितारम्", "आह्वयत्"], answer: "सः तत्क्षणमेव सवितारम् आह्वयत्", hook: "आह्वयत् = बोलावले / summoned" },
+        { id: "sent_6", type: "sentence", prompt: "मी हिला योग्य वराला देतो • I give her to a worthy groom", parts: ["अहम्", "एनां", "योग्याय", "वराय", "प्रयच्छामि"], answer: "अहम् एनां योग्याय वराय प्रयच्छामि", hook: "प्रयच्छामि = देतो / give" },
+        { id: "sent_7", type: "sentence", prompt: "मेघ काळ्या रंगाचा आहे • The cloud is dark-colored", parts: ["मेघः", "कृष्णवर्णः", "अस्ति"], answer: "मेघः कृष्णवर्णः अस्ति", hook: "कृष्णवर्णः = काळ्या रंगाचा / dark" },
+        { id: "sent_8", type: "sentence", prompt: "स्वभावावर मात करणे कठीण असते • Nature is hard to overcome", parts: ["स्वभावः", "दुरतिक्रमः", "भवति"], answer: "स्वभावः दुरतिक्रमः भवति", hook: "स्वभावो दुरतिक्रमः!" },
+
+        // लकाराः (Tenses from 9th Std Dhaturoop Charts - 24)
+        { id: "lak_1", type: "lakara", prompt: "पठति (√पठ्)", answer: "लट् (वर्तमानकाल • Present)", options: ["लट् (वर्तमानकाल • Present)", "लङ् (भूतकाल • Past)", "लृट् (भविष्यकाल • Future)", "लोट् (आज्ञार्थ • Command)"], hook: "प्रथम पुरुष एकवचन — Present tense" },
+        { id: "lak_2", type: "lakara", prompt: "अपठत् (√पठ्)", answer: "लङ् (भूतकाल • Past)", options: ["लङ् (भूतकाल • Past)", "लट् (वर्तमानकाल • Present)", "लृट् (भविष्यकाल • Future)", "लोट् (आज्ञार्थ • Command)"], hook: "अ- prefix at start = लङ् (Past)" },
+        { id: "lak_3", type: "lakara", prompt: "पठिष्यति (√पठ्)", answer: "लृट् (भविष्यकाल • Future)", options: ["लृट् (भविष्यकाल • Future)", "लट् (वर्तमानकाल • Present)", "लङ् (भूतकाल • Past)", "लोट् (आज्ञार्थ • Command)"], hook: "-ष्यति / -स्यति ending = लृट् (Future)" },
+        { id: "lak_4", type: "lakara", prompt: "पठतु (√पठ्)", answer: "लोट् (आज्ञार्थ • Command)", options: ["लोट् (आज्ञार्थ • Command)", "लट् (वर्तमानकाल • Present)", "लङ् (भूतकाल • Past)", "लृट् (भविष्यकाल • Future)"], hook: "-तु ending = लोट् (Order / Request)" },
+        { id: "lak_5", type: "lakara", prompt: "अभवत् (√भू)", answer: "लङ् (भूतकाल • Past)", options: ["लङ् (भूतकाल • Past)", "लट् (वर्तमानकाल • Present)", "लृट् (भविष्यकाल • Future)", "लोट् (आज्ञार्थ • Command)"], hook: "अभवत् = was / became (Past)" },
+        { id: "lak_6", type: "lakara", prompt: "गमिष्यन्ति (√गम्)", answer: "लृट् (भविष्यकाल • Future)", options: ["लृट् (भविष्यकाल • Future)", "लट् (वर्तमानकाल • Present)", "लङ् (भूतकाल • Past)", "लोट् (आज्ञार्थ • Command)"], hook: "प्रथम पुरुष बहुवचन — will go" },
+        { id: "lak_7", type: "lakara", prompt: "जानाति (√ज्ञा)", answer: "लट् (वर्तमानकाल • Present)", options: ["लट् (वर्तमानकाल • Present)", "लङ् (भूतकाल • Past)", "लृट् (भविष्यकाल • Future)", "लोट् (आज्ञार्थ • Command)"], hook: "जानाति = knows (Present)" },
+        { id: "lak_8", type: "lakara", prompt: "द्रक्ष्यति (√दृश्)", answer: "लृट् (भविष्यकाल • Future)", options: ["लृट् (भविष्यकाल • Future)", "लट् (वर्तमानकाल • Present)", "लङ् (भूतकाल • Past)", "लोट् (आज्ञार्थ • Command)"], hook: "दृश् changes to द्रक्ष्यति in Future!" },
+        { id: "lak_9", type: "lakara", prompt: "आसीत् (√अस्)", answer: "लङ् (भूतकाल • Past)", options: ["लङ् (भूतकाल • Past)", "लट् (वर्तमानकाल • Present)", "लृट् (भविष्यकाल • Future)", "लोट् (आज्ञार्थ • Command)"], hook: "आसीत् = was (Past of अस्ति)" },
+        { id: "lak_10", type: "lakara", prompt: "प्राप्नोति (√प्राप्)", answer: "लट् (वर्तमानकाल • Present)", options: ["लट् (वर्तमानकाल • Present)", "लङ् (भूतकाल • Past)", "लृट् (भविष्यकाल • Future)", "लोट् (आज्ञार्थ • Command)"], hook: "प्राप्नोति = obtains (Present)" },
+        { id: "lak_11", type: "lakara", prompt: "दास्यति (√दा)", answer: "लृट् (भविष्यकाल • Future)", options: ["लृट् (भविष्यकाल • Future)", "लट् (वर्तमानकाल • Present)", "लङ् (भूतकाल • Past)", "लोट् (आज्ञार्थ • Command)"], hook: "दास्यति = will give (Future)" },
+        { id: "lak_12", type: "lakara", prompt: "अकरोत् (√कृ)", answer: "लङ् (भूतकाल • Past)", options: ["लङ् (भूतकाल • Past)", "लट् (वर्तमानकाल • Present)", "लृट् (भविष्यकाल • Future)", "लोट् (आज्ञार्थ • Command)"], hook: "अकरोत् = did / made (Past)" },
+        { id: "lak_13", type: "lakara", prompt: "शृणोतु (√श्रु)", answer: "लोट् (आज्ञार्थ • Command)", options: ["लोट् (आज्ञार्थ • Command)", "लट् (वर्तमानकाल • Present)", "लङ् (भूतकाल • Past)", "लृट् (भविष्यकाल • Future)"], hook: "शृणोतु = may he/she listen!" },
+        { id: "lak_14", type: "lakara", prompt: "लेखिष्यति (√लिख्)", answer: "लृट् (भविष्यकाल • Future)", options: ["लृट् (भविष्यकाल • Future)", "लट् (वर्तमानकाल • Present)", "लङ् (भूतकाल • Past)", "लोट् (आज्ञार्थ • Command)"], hook: "लेखिष्यति = will write" },
+        { id: "lak_15", type: "lakara", prompt: "अक्रीडत् (√क्रीड्)", answer: "लङ् (भूतकाल • Past)", options: ["लङ् (भूतकाल • Past)", "लट् (वर्तमानकाल • Present)", "लृट् (भविष्यकाल • Future)", "लोट् (आज्ञार्थ • Command)"], hook: "अक्रीडत् = played (Past)" },
+        { id: "lak_16", type: "lakara", prompt: "वदतु (√वद्)", answer: "लोट् (आज्ञार्थ • Command)", options: ["लोट् (आज्ञार्थ • Command)", "लट् (वर्तमानकाल • Present)", "लङ् (भूतकाल • Past)", "लृट् (भविष्यकाल • Future)"], hook: "वदतु = please speak!" },
+        { id: "lak_17", type: "lakara", prompt: "कथयिष्यति (√कथ्)", answer: "लृट् (भविष्यकाल • Future)", options: ["लृट् (भविष्यकाल • Future)", "लट् (वर्तमानकाल • Present)", "लङ् (भूतकाल • Past)", "लोट् (आज्ञार्थ • Command)"], hook: "कथयिष्यति = will tell" },
+        { id: "lak_18", type: "lakara", prompt: "रचयतु (√रच्)", answer: "लोट् (आज्ञार्थ • Command)", options: ["लोट् (आज्ञार्थ • Command)", "लट् (वर्तमानकाल • Present)", "लङ् (भूतकाल • Past)", "लृट् (भविष्यकाल • Future)"], hook: "रचयतु = compose / create!" },
+        { id: "lak_19", type: "lakara", prompt: "पचति (√पच्)", answer: "लट् (वर्तमानकाल • Present)", options: ["लट् (वर्तमानकाल • Present)", "लङ् (भूतकाल • Past)", "लृट् (भविष्यकाल • Future)", "लोट् (आज्ञार्थ • Command)"], hook: "पचति = cooks (Present)" },
+        { id: "lak_20", type: "lakara", prompt: "स्थास्यति (√स्था)", answer: "लृट् (भविष्यकाल • Future)", options: ["लृट् (भविष्यकाल • Future)", "लट् (वर्तमानकाल • Present)", "लङ् (भूतकाल • Past)", "लोट् (आज्ञार्थ • Command)"], hook: "तिष्ठति (Present) → स्थास्यति (Future)" },
+        { id: "lak_21", type: "lakara", prompt: "अपिबत् (√पा)", answer: "लङ् (भूतकाल • Past)", options: ["लङ् (भूतकाल • Past)", "लट् (वर्तमानकाल • Present)", "लृट् (भविष्यकाल • Future)", "लोट् (आज्ञार्थ • Command)"], hook: "अपिबत् = drank (Past)" },
+        { id: "lak_22", type: "lakara", prompt: "ध्यायन्तु (√ध्यै)", answer: "लोट् (आज्ञार्थ • Command)", options: ["लोट् (आज्ञार्थ • Command)", "लट् (वर्तमानकाल • Present)", "लङ् (भूतकाल • Past)", "लृट् (भविष्यकाल • Future)"], hook: "ध्यायन्तु = let them meditate!" },
+        { id: "lak_23", type: "lakara", prompt: "अगायत् (√गाय्)", answer: "लङ् (भूतकाल • Past)", options: ["लङ् (भूतकाल • Past)", "लट् (वर्तमानकाल • Present)", "लृट् (भविष्यकाल • Future)", "लोट् (आज्ञार्थ • Command)"], hook: "अगायत् = sang (Past)" },
+        { id: "lak_24", type: "lakara", prompt: "क्रीणाति (√क्री)", answer: "लट् (वर्तमानकाल • Present)", options: ["लट् (वर्तमानकाल • Present)", "लङ् (भूतकाल • Past)", "लृट् (भविष्यकाल • Future)", "लोट् (आज्ञार्थ • Command)"], hook: "क्रीणाति = buys (Present)" }
+
+      ]
+    };
+
+    // =========================================================
+    // 2. STATE & STORAGE
+    // =========================================================
+    const STORAGE_KEY = "sanskrit_duo_state_v1";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.lessons) && parsed.lessons.length > 0) {
+            if (typeof parsed.streakFreezes !== "number") parsed.streakFreezes = 0;
+            if (typeof parsed.doubleXpRounds !== "number") parsed.doubleXpRounds = 0;
+            if (!parsed.completedRounds) parsed.completedRounds = {};
+            if (typeof parsed.darkMode !== "boolean") parsed.darkMode = false;
+            if (typeof parsed.dailyStreak !== "number") parsed.dailyStreak = 0;
+            if (!parsed.lastStudyDate) parsed.lastStudyDate = "";
+            if (typeof parsed.dailyXp !== "number") parsed.dailyXp = 0;
+            if (!parsed.dailyDate) parsed.dailyDate = "";
+            if (typeof parsed.reminderOn !== "boolean") parsed.reminderOn = false;
+            if (!parsed.lang) parsed.lang = "en";
+            const l7Idx = parsed.lessons.findIndex(l => l.id === LESSON_7_DATA.id);
+            if (l7Idx !== -1) {
+              // Sync built-in Lesson 7 to canonical cards & order (prevents duplicate/stale IDs and keeps roundKeys aligned)
+              parsed.lessons[l7Idx] = { ...LESSON_7_DATA };
+            }
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return {
+        xp: 0,
+        streak: 0,
+        dailyStreak: 0,
+        lastStudyDate: "",
+        dailyXp: 0,
+        dailyDate: "",
+        reminderOn: false,
+        darkMode: false,
+        lang: "en",
+        streakFreezes: 0,
+        doubleXpRounds: 0,
+        completedRounds: {}, // roundKey -> true
+        soundOn: true,
+        activeLessonId: LESSON_7_DATA.id,
+        lessons: [LESSON_7_DATA],
+        progress: {} // cardId -> { mastery: 0..3, mistakes: 0, lastSeen: ts }
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const badge = document.getElementById("saveBadgeText");
+        if (badge) {
+          badge.textContent = "Saved ✓";
+          clearTimeout(badge._t);
+          badge._t = setTimeout(() => { badge.textContent = "Saved"; }, 1400);
+        }
+      } catch (e) {
+        const st = document.getElementById("modalSaveStatus");
+        if (st) st.textContent = "Use Download Backup";
+      }
+    }
+
+    let state = loadState();
+    let currentTab = "learn";
+    let bankFilter = "all";
+    let importedPreviewCards = [];
+
+    // Quiz runtime state
+    let quiz = {
+      active: false,
+      title: "",
+      queue: [],        // array of { card, mode }
+      currentIdx: 0,
+      roundXp: 0,
+      totalAttempts: 0,
+      correctAttempts: 0,
+      answered: false,
+      matchState: null, // for tap-pair mode
+      chipState: null,  // for sandhi-builder mode
+      retryCounts: {}   // cardId -> retries in current round
+    };
+    let lastSmartMixIds = new Set();
+
+    // =========================================================
+    // 3. AUDIO (Web Audio API Chimes - Zero External Files)
+    // =========================================================
+    let audioCtx = null;
+    function playTone(type) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "correct") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.12);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === "wrong") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.18);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (type === "win") {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "sine";
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + i * 0.08);
+            g.gain.setValueAtTime(0.12, now + i * 0.08);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.22);
+            o.start(now + i * 0.08);
+            o.stop(now + i * 0.08 + 0.22);
+          });
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================
+    // 4. HELPERS
+    // =========================================================
+    function getActiveLesson() {
+      return state.lessons.find(l => l.id === state.activeLessonId) || state.lessons[0];
+    }
+
+    function getCardProgress(cardId) {
+      return state.progress[cardId] || { mastery: 0, mistakes: 0, lastSeen: 0 };
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function typeLabel(type) {
+      if (type === "vocab") return "शब्दार्थः (Marathi & English)";
+      if (type === "synonym") return "पर्यायपदम् (Synonym)";
+      if (type === "antonym") return "विलोमपदम् (Opposite)";
+      if (type === "prashna") return "प्रश्ननिर्माणम् (9th Std)";
+      if (type === "lakara") return "लकारः (Tense)";
+      if (type === "subhashita") return "सुभाषितम् (Verse Order)";
+      if (type === "subhashita_quiz") return "सुभाषितार्थः (Meaning)";
+      if (type === "sentence") return "वाक्यरचना (Sentence)";
+      return "सन्धिः (Sandhi)";
+    }
+
+    function typeColor(type) {
+      if (type === "vocab") return "bg-sky-100 text-sky-700";
+      if (type === "synonym") return "bg-emerald-100 text-emerald-700";
+      if (type === "antonym") return "bg-amber-100 text-amber-800";
+      if (type === "prashna") return "bg-rose-100 text-rose-700";
+      if (type === "lakara") return "bg-purple-100 text-purple-700";
+      if (type === "subhashita") return "bg-fuchsia-100 text-fuchsia-700";
+      if (type === "subhashita_quiz") return "bg-violet-100 text-violet-700";
+      if (type === "sentence") return "bg-teal-100 text-teal-700";
+      return "bg-indigo-100 text-indigo-700";
+    }
+
+    // =========================================================
+    // 5. RENDER HEADER & NAVIGATION
+    // =========================================================
+    function renderStats() {
+      const lesson = getActiveLesson();
+      const totalCards = lesson.cards.length;
+      const masteredInLesson = lesson.cards.filter(c => getCardProgress(c.id).mastery >= 3).length;
+      const totalMastered = Object.values(state.progress).filter(p => p.mastery >= 3).length;
+      const dueMistakes = lesson.cards.filter(c => getCardProgress(c.id).mistakes > 0 && getCardProgress(c.id).mastery < 3).length;
+
+      const todayStr = getLocalDateStr();
+      if (state.dailyDate !== todayStr) {
+        state.dailyDate = todayStr;
+        state.dailyXp = 0;
+      }
+      document.getElementById("statStreak").textContent = String(state.dailyStreak);
+      const dgText = document.getElementById("dailyGoalText");
+      const dgBar = document.getElementById("dailyGoalBar");
+      if (dgText && dgBar) {
+        dgText.textContent = `Today: ${state.dailyXp}/30 XP`;
+        dgBar.style.width = `${Math.min(100, Math.round((state.dailyXp / 30) * 100))}%`;
+      }
+      document.getElementById("statXp").textContent = String(state.xp);
+      document.getElementById("statMastered").textContent = String(totalMastered);
+
+      const freezeEl = document.getElementById("freezeBadge");
+      if (state.streakFreezes > 0) {
+        freezeEl.classList.remove("hidden");
+        freezeEl.classList.add("flex");
+        document.getElementById("statFreezes").textContent = String(state.streakFreezes);
+      } else {
+        freezeEl.classList.add("hidden");
+        freezeEl.classList.remove("flex");
+      }
+
+      const dblEl = document.getElementById("doubleXpBadge");
+      if (state.doubleXpRounds > 0) {
+        dblEl.classList.remove("hidden");
+        dblEl.classList.add("flex");
+      } else {
+        dblEl.classList.add("hidden");
+        dblEl.classList.remove("flex");
+      }
+
+      const pct = totalCards > 0 ? Math.round((masteredInLesson / totalCards) * 100) : 0;
+      document.getElementById("lessonMasteryText").textContent = `${masteredInLesson} / ${totalCards} Mastered`;
+      document.getElementById("lessonMasteryBar").style.width = `${pct}%`;
+
+      const badge = document.getElementById("mistakeBadge");
+      const btnMistake = document.getElementById("btnMistakeWorkout");
+      badge.textContent = String(dueMistakes);
+      btnMistake.disabled = dueMistakes === 0;
+
+      const soundIcon = document.getElementById("soundIcon");
+      soundIcon.setAttribute("data-lucide", state.soundOn ? "volume-2" : "volume-x");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function showWelcomeScreen() {
+      document.getElementById("viewWelcome").classList.remove("hidden");
+      document.getElementById("viewLearn").classList.add("hidden");
+      document.getElementById("viewBank").classList.add("hidden");
+      document.getElementById("viewStory").classList.add("hidden");
+      document.getElementById("viewImport").classList.add("hidden");
+      document.getElementById("viewQuiz").classList.add("hidden");
+      document.getElementById("viewSummary").classList.add("hidden");
+      document.getElementById("mainNav").classList.add("hidden");
+
+      const lesson = getActiveLesson();
+      const mastered = lesson.cards.filter(c => getCardProgress(c.id).mastery >= 3).length;
+      document.getElementById("welcomeContinueLabel").textContent = state.xp > 0 ? `Continue (${state.xp} XP)` : "Ready-Made Chapter";
+      document.getElementById("welcomeContinueTitle").textContent = `${lesson.title} (${lesson.cards.length} Cards)`;
+      document.getElementById("welcomeContinueStats").textContent = state.xp > 0
+        ? `${mastered}/${lesson.cards.length} mastered • Pick up right where you left off`
+        : "Marathi & English meanings • Synonyms • Opposites • Sandhis";
+      renderStats();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById("viewWelcome").classList.add("hidden");
+      document.getElementById("viewLearn").classList.toggle("hidden", tab !== "learn");
+      document.getElementById("viewBank").classList.toggle("hidden", tab !== "bank");
+      document.getElementById("viewStory").classList.toggle("hidden", tab !== "story");
+      document.getElementById("viewImport").classList.toggle("hidden", tab !== "import");
+      document.getElementById("viewQuiz").classList.add("hidden");
+      document.getElementById("viewSummary").classList.add("hidden");
+      document.getElementById("mainNav").classList.remove("hidden");
+
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle("border-emerald-500", active);
+        btn.classList.toggle("text-emerald-600", active);
+        btn.classList.toggle("border-transparent", !active);
+        btn.classList.toggle("text-slate-500", !active);
+      });
+
+      if (tab === "learn") renderLearnView();
+      if (tab === "bank") renderBankView();
+      if (tab !== "story") { stopStoryNarration(); stopStoryAutoPlay(); }
+      if (tab === "story") renderStoryScene();
+    }
+
+    // =========================================================
+    // 6. LEARN PATH VIEW
+    // =========================================================
+    function renderLearnView() {
+      const sel = document.getElementById("lessonSelect");
+      sel.innerHTML = state.lessons.map(l => `<option value="${l.id}" ${l.id === state.activeLessonId ? "selected" : ""}>${l.title} (${l.cards.length})</option>`).join("");
+
+      const lesson = getActiveLesson();
+      const topicMeta = {
+        vocab:    { name: "शब्दार्थः", sub: "Marathi & English", icon: "book-open", badge: "bg-sky-100 text-sky-700" },
+        synonym:  { name: "पर्यायपदानि", sub: "Synonyms", icon: "copy", badge: "bg-emerald-100 text-emerald-700" },
+        antonym:  { name: "विलोमपदानि", sub: "Opposites", icon: "arrow-left-right", badge: "bg-amber-100 text-amber-800" },
+        sandhi:   { name: "सन्धिः", sub: "Sandhi Splits", icon: "scissors", badge: "bg-indigo-100 text-indigo-700" },
+        prashna:  { name: "प्रश्ननिर्माणम्", sub: "9th Std Drills", icon: "help-circle", badge: "bg-rose-100 text-rose-700" },
+        lakara:   { name: "लकाराः", sub: "4 Tenses", icon: "clock", badge: "bg-purple-100 text-purple-700" },
+        subhashita: { name: "सुभाषितानि", sub: "Verse Builder", icon: "music", badge: "bg-fuchsia-100 text-fuchsia-700" },
+        subhashita_quiz: { name: "सुभाषितार्थः", sub: "Verse Meaning", icon: "sparkles", badge: "bg-violet-100 text-violet-700" },
+        sentence: { name: "वाक्यरचना", sub: "Sentence Builder", icon: "layers", badge: "bg-teal-100 text-teal-700" }
+      };
+
+      // Chunk each topic into ~8-card rounds, then interleave them so every day is a fresh topic!
+      const topicQueues = {};
+      ["vocab", "subhashita", "subhashita_quiz", "synonym", "antonym", "sandhi", "lakara", "prashna", "sentence"].forEach(t => {
+        const cards = lesson.cards.filter(c => c.type === t);
+        const chunks = [];
+        for (let i = 0; i < cards.length; i += 8) {
+          chunks.push(cards.slice(i, i + 8));
+        }
+        topicQueues[t] = chunks;
+      });
+
+      const interleaved = [];
+      const order = ["vocab", "subhashita", "subhashita_quiz", "synonym", "antonym", "sandhi", "lakara", "prashna", "sentence"];
+      let added = true;
+      while (added) {
+        added = false;
+        order.forEach(t => {
+          if (topicQueues[t].length > 0) {
+            interleaved.push({ type: t, cards: topicQueues[t].shift() });
+            added = true;
+          }
+        });
+      }
+
+      // Insert a 7-Day Revision Test Boss Node after every 7 regular rounds (and at the end if >= 2 rounds remain)
+      const mapNodes = [];
+      let weekPool = [];
+      let weekNum = 1;
+      let regularCount = 0;
+
+      interleaved.forEach((item, idx) => {
+        regularCount++;
+        const roundKey = `${lesson.id}__mix_${regularCount}`;
+        mapNodes.push({
+          kind: "round",
+          num: regularCount,
+          type: item.type,
+          cards: item.cards,
+          roundKey
+        });
+        weekPool.push(...item.cards);
+
+        const isSeventh = regularCount % 7 === 0;
+        const isFinalRemainder = idx === interleaved.length - 1 && weekPool.length > 0 && !isSeventh;
+        if (isSeventh || (isFinalRemainder && regularCount > 7)) {
+          const bossCards = shuffle(weekPool).slice(0, 12);
+          mapNodes.push({
+            kind: "boss",
+            weekNum,
+            cards: bossCards,
+            roundKey: `${lesson.id}__boss_w${weekNum}`,
+            requiresCount: isSeventh ? 7 : regularCount % 7
+          });
+          weekPool = [];
+          weekNum++;
+        }
+      });
+
+      const container = document.getElementById("unitsContainer");
+      const totalHeight = Math.max(420, mapNodes.length * 124 + 90);
+
+      // Scenic background SVG (light sky/sun/green hills OR dark night/purple moon/deep hills)
+      const isDark = Boolean(state.darkMode);
+      const orbColor = isDark ? "#a855f7" : "#fde047";
+      const cloudColor = isDark ? "#312e81" : "#ffffff";
+      const hill1Color = isDark ? "#1e1b4b" : "#bbf7d0";
+      const hill2Color = isDark ? "#064e3b" : "#86efac";
+      const starsSvg = isDark ? `
+        <g fill="#e9d5ff" opacity="0.75">
+          <circle cx="95" cy="45" r="2"/><circle cx="230" cy="85" r="1.8"/><circle cx="370" cy="40" r="2.2"/>
+          <circle cx="480" cy="65" r="1.6"/><circle cx="610" cy="38" r="2"/><circle cx="745" cy="120" r="1.8"/>
+        </g>` : "";
+
+      container.innerHTML = `
+        <svg viewBox="0 0 800 500" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 w-full h-full opacity-80">
+          ${starsSvg}
+          <circle cx="690" cy="70" r="42" fill="${orbColor}" opacity="0.65"/>
+          <g fill="${cloudColor}" opacity="0.75">
+            <ellipse cx="140" cy="65" rx="52" ry="20"/><ellipse cx="170" cy="58" rx="34" ry="18"/>
+            <ellipse cx="520" cy="110" rx="60" ry="22"/><ellipse cx="555" cy="102" rx="38" ry="18"/>
+          </g>
+          <path d="M0 320 Q200 250 420 310 T800 290 L800 500 L0 500 Z" fill="${hill1Color}" opacity="0.6"/>
+          <path d="M0 390 Q260 330 520 385 T800 370 L800 500 L0 500 Z" fill="${hill2Color}" opacity="0.5"/>
+        </svg>
+        <div class="relative z-10 px-4 py-6 flex flex-col items-center gap-7" style="min-height:${totalHeight}px" data-adventure-path></div>
+      `;
+
+      const pathList = container.querySelector("[data-adventure-path]");
+      const offsets = [0, 32, 46, 32, 0, -32, -46, -32];
+      let prevCompleted = true;
+
+      mapNodes.forEach((node, idx) => {
+        const offsetX = node.kind === "boss" ? 0 : offsets[idx % offsets.length];
+        const isCompleted = Boolean(state.completedRounds[node.roundKey]) ||
+          (node.kind === "round" && node.cards.every(c => getCardProgress(c.id).mastery >= 3));
+        const isUnlocked = prevCompleted || isCompleted;
+        const isCurrent = isUnlocked && !isCompleted;
+
+        const wrap = document.createElement("div");
+        wrap.className = "relative flex flex-col items-center";
+        wrap.style.transform = `translateX(${offsetX}px)`;
+
+        // Dotted stepping-stone trail connector to next node
+        if (idx < mapNodes.length - 1) {
+          const trail = document.createElement("div");
+          trail.className = `absolute top-16 z-0 w-1.5 h-24 border-l-4 border-dotted ${isCompleted ? "border-emerald-500" : "border-slate-300"}`;
+          wrap.appendChild(trail);
+        }
+
+        if (node.kind === "boss") {
+          // 7-Day Weekly Revision Boss Node
+          const btn = document.createElement("button");
+          btn.disabled = !isUnlocked;
+          btn.className = `relative z-10 px-6 py-3.5 rounded-2xl flex items-center gap-3 font-extrabold transition ${
+            isCompleted
+              ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-[0_5px_0_#14532d]"
+              : isCurrent
+              ? "map-boss-current bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-slate-900 shadow-[0_5px_0_#9a3412] ring-4 ring-amber-200 animate-pulse"
+              : "bg-white/85 text-slate-400 border-2 border-slate-200 shadow-[0_4px_0_#cbd5e1] cursor-not-allowed"
+          }`;
+          btn.innerHTML = `
+            <i data-lucide="${isCompleted ? "trophy" : isUnlocked ? "flame" : "lock"}" class="w-6 h-6 shrink-0"></i>
+            <div class="text-left">
+              <div class="text-xs uppercase tracking-wider opacity-85">7-Day Revision Test</div>
+              <div class="text-sm font-extrabold">Week ${node.weekNum} Boss (${node.cards.length} Mixed)</div>
+            </div>
+          `;
+          btn.addEventListener("click", () => {
+            if (!isUnlocked) return;
+            startRound(`Week ${node.weekNum} Revision Test`, node.cards, node.roundKey);
+          });
+          wrap.appendChild(btn);
+        } else {
+          // Regular Alternating Topic Node
+          const meta = topicMeta[node.type] || topicMeta.vocab;
+          const btn = document.createElement("button");
+          btn.disabled = !isUnlocked;
+          btn.className = `relative z-10 w-16 h-16 rounded-full flex items-center justify-center font-extrabold transition ${
+            isCompleted
+              ? "bg-emerald-500 hover:bg-emerald-600 text-white shadow-[0_5px_0_#15803d] active:translate-y-1"
+              : isCurrent
+              ? "map-current-node bg-amber-400 hover:bg-amber-500 text-slate-900 shadow-[0_5px_0_#b45309] ring-4 ring-amber-200 animate-pulse active:translate-y-1"
+              : "bg-white/90 text-slate-400 border-2 border-slate-200 shadow-[0_5px_0_#cbd5e1] cursor-not-allowed"
+          }`;
+          btn.innerHTML = isCompleted
+            ? '<i data-lucide="check" class="w-7 h-7 stroke-[3]"></i>'
+            : isCurrent
+            ? `<i data-lucide="${meta.icon}" class="w-7 h-7"></i>`
+            : '<i data-lucide="lock" class="w-5 h-5"></i>';
+
+          if (isCurrent) {
+            const tag = document.createElement("span");
+            tag.className = "absolute -top-7 px-2.5 py-0.5 rounded-xl bg-slate-900 text-white text-[11px] font-extrabold tracking-wide shadow-sm whitespace-nowrap";
+            tag.textContent = "START";
+            wrap.appendChild(tag);
+          }
+
+          btn.addEventListener("click", () => {
+            if (!isUnlocked) return;
+            startRound(`Round ${node.num}: ${meta.name}`, node.cards, node.roundKey);
+          });
+
+          const pill = document.createElement("div");
+          pill.className = "relative z-20 mt-2 bg-white border border-slate-200/90 rounded-xl px-3 py-1 text-center shadow-xs";
+          pill.innerHTML = `
+            <div class="text-[11px] font-extrabold text-slate-800 deva">R${node.num} • ${meta.name}</div>
+            <div class="text-[10px] font-semibold text-slate-500">${meta.sub} (${node.cards.length})</div>
+          `;
+          wrap.appendChild(btn);
+          wrap.appendChild(pill);
+        }
+
+        pathList.appendChild(wrap);
+        prevCompleted = isCompleted;
+      });
+
+      renderStats();
+    }
+
+    // =========================================================
+    // 7. WORD BANK VIEW
+    // =========================================================
+    function renderBankView() {
+      const lesson = getActiveLesson();
+      const listEl = document.getElementById("bankList");
+
+      document.querySelectorAll(".bank-filter").forEach(btn => {
+        const active = btn.dataset.filter === bankFilter;
+        if (btn.dataset.filter === "weak") {
+          btn.className = `bank-filter px-3 py-1.5 rounded-xl text-xs font-bold ${active ? "bg-rose-600 text-white" : "bg-rose-50 text-rose-600 hover:bg-rose-100"}`;
+        } else {
+          btn.className = `bank-filter px-3 py-1.5 rounded-xl text-xs font-bold ${active ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`;
+        }
+      });
+
+      const filtered = lesson.cards.filter(c => {
+        if (bankFilter === "all") return true;
+        if (bankFilter === "weak") {
+          const p = getCardProgress(c.id);
+          return p.mistakes > 0 && p.mastery < 3;
+        }
+        return c.type === bankFilter;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">No cards match this filter yet.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(c => {
+        const p = getCardProgress(c.id);
+        const stars = "★".repeat(p.mastery) + "☆".repeat(3 - p.mastery);
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${typeColor(c.type)}">${typeLabel(c.type)}</span>
+              <div class="flex items-center gap-2">
+                ${p.mistakes > 0 ? `<span class="text-[11px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">${p.mistakes} miss${p.mistakes > 1 ? "es" : ""}</span>` : ""}
+                <span class="text-xs font-bold text-amber-500" title="Mastery ${p.mastery}/3">${stars}</span>
+              </div>
+            </div>
+            <div class="deva">
+              <div class="text-base font-extrabold text-slate-900">${c.prompt}</div>
+              <div class="text-sm font-bold text-emerald-700 mt-0.5">${c.answer}</div>
+            </div>
+            <div class="text-xs text-slate-500">${c.rule ? `${c.rule} • ` : ""}${c.hook || c.meaning || ""}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================
+    // 8. ZERO-TYPING QUIZ ENGINE (MCQ, PAIR MATCH, SANDHI CHIPS)
+    // =========================================================
+    function startRound(title, cards, roundKey = null) {
+      if (!cards || cards.length === 0) return;
+      quiz = {
+        active: true,
+        title,
+        roundKey,
+        queue: [],
+        currentIdx: 0,
+        roundXp: 0,
+        totalAttempts: 0,
+        correctAttempts: 0,
+        answered: false,
+        matchState: null,
+        chipState: null,
+        retryCounts: {}
+      };
+
+      // Build varied tap-only questions
+      const synAnt = cards.filter(c => c.type === "vocab" || c.type === "synonym" || c.type === "antonym");
+      const sandhis = cards.filter(c => c.type === "sandhi");
+
+      // Add a Tap Pair Match card if we have >= 3 syn/ant cards
+      if (synAnt.length >= 3) {
+        quiz.queue.push({ type: "match", cards: shuffle(synAnt).slice(0, 4), card: synAnt[0] });
+      }
+
+      // Add individual MCQ, Sandhi Chip Builder, or Sentence Builder cards
+      shuffle(cards).forEach((card, idx) => {
+        if (card.type === "sandhi" && Array.isArray(card.parts) && card.parts.length >= 2) {
+          quiz.queue.push({ type: idx % 2 === 0 ? "sandhi-chips" : "mcq", card });
+        } else if ((card.type === "sentence" || card.type === "subhashita") && Array.isArray(card.parts)) {
+          quiz.queue.push({ type: "sentence-chips", card });
+        } else {
+          quiz.queue.push({ type: "mcq", card });
+        }
+      });
+
+      document.getElementById("mainNav").classList.add("hidden");
+      document.getElementById("viewLearn").classList.add("hidden");
+      document.getElementById("viewBank").classList.add("hidden");
+      document.getElementById("viewStory").classList.add("hidden");
+      document.getElementById("viewImport").classList.add("hidden");
+      document.getElementById("viewSummary").classList.add("hidden");
+      document.getElementById("viewQuiz").classList.remove("hidden");
+
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      if (quiz.currentIdx >= quiz.queue.length) {
+        finishRound();
+        return;
+      }
+
+      quiz.answered = false;
+      const footer = document.getElementById("quizFooter");
+      footer.classList.add("hidden");
+
+      const pct = quiz.queue.length > 0 ? Math.round((quiz.currentIdx / quiz.queue.length) * 100) : 0;
+      document.getElementById("quizProgressBar").style.width = `${pct}%`;
+      document.getElementById("quizRoundXp").textContent = `+${quiz.roundXp}`;
+
+      const item = quiz.queue[quiz.currentIdx];
+      const body = document.getElementById("quizBody");
+
+      if (item.type === "mcq") {
+        renderMcqQuestion(body, item);
+      } else if (item.type === "match") {
+        renderMatchQuestion(body, item);
+      } else if (item.type === "sandhi-chips") {
+        renderSandhiChipsQuestion(body, item);
+      } else if (item.type === "sentence-chips") {
+        renderSentenceChipsQuestion(body, item);
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function getDistractors(card, count = 3) {
+      const lesson = getActiveLesson();
+      let pool = lesson.cards.filter(c => c.id !== card.id && c.type === card.type && c.answer !== card.answer);
+      if (pool.length < count) {
+        pool = lesson.cards.filter(c => c.id !== card.id && c.answer !== card.answer);
+      }
+      return shuffle(pool).slice(0, count).map(c => c.answer);
+    }
+
+    function renderMcqQuestion(body, item) {
+      const c = item.card;
+      const options = Array.isArray(c.options) && c.options.length >= 2
+        ? shuffle(c.options)
+        : shuffle([c.answer, ...getDistractors(c, 3)]);
+
+      const promptAction = c.type === "vocab"
+        ? "Tap the Marathi & English meaning"
+        : c.type === "synonym"
+        ? "Tap the synonym (पर्यायपदम्)"
+        : c.type === "antonym"
+        ? "Tap the opposite (विलोमपदम्)"
+        : c.type === "lakara"
+        ? "लकारः — Tap the correct tense"
+        : c.type === "subhashita_quiz"
+        ? "सुभाषितम् — Tap the correct translation"
+        : c.type === "prashna"
+        ? "प्रश्ननिर्माणम् — Replace underlined word"
+        : "Tap the correct Sandhi split";
+
+      body.innerHTML = `
+        <div class="space-y-4 animate-pop">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg ${typeColor(c.type)}">${promptAction}</span>
+            ${item.isRetry ? '<span class="text-xs font-extrabold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200">Retry Missed Word</span>' : ""}
+          </div>
+          <div class="py-3">
+            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 deva">${c.prompt}</div>
+            ${c.meaning ? `<div class="text-xs text-slate-400 font-semibold mt-1">${c.meaning}</div>` : ""}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="mcqOptions">
+            ${options.map((opt, idx) => `
+              <button data-opt="${opt.replace(/"/g, "&quot;")}" class="mcq-opt duo-card-3d rounded-2xl border-2 border-slate-200 bg-white p-4 text-left font-bold text-base text-slate-800 deva flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 text-xs font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+                <span>${opt}</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+        <div class="text-xs text-slate-400 font-medium text-center">Tap an option — zero typing needed</div>
+      `;
+
+      body.querySelectorAll(".mcq-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (quiz.answered) return;
+          const chosen = btn.dataset.opt;
+          const isCorrect = chosen === c.answer;
+          body.querySelectorAll(".mcq-opt").forEach(b => {
+            b.disabled = true;
+            if (b.dataset.opt === c.answer) {
+              b.classList.remove("bg-white", "text-slate-800", "border-slate-200");
+              b.classList.add("border-emerald-700", "bg-emerald-600", "text-white");
+              const numBadge = b.querySelector("span");
+              if (numBadge) {
+                numBadge.classList.remove("bg-slate-100", "text-slate-500");
+                numBadge.classList.add("bg-emerald-700", "text-white");
+              }
+            } else if (b === btn && !isCorrect) {
+              b.classList.add("border-rose-500", "bg-rose-50", "text-rose-800", "animate-shake");
+            }
+          });
+          handleAnswer(c, isCorrect, `${c.prompt.replace(/<\/?u>/g, "")} → ${c.answer}`, item);
+        });
+      });
+    }
+
+    function renderMatchQuestion(body, item) {
+      const pairs = item.cards;
+      const leftList = shuffle(pairs.map(p => ({ id: p.id, text: p.prompt })));
+      const rightList = shuffle(pairs.map(p => ({ id: p.id, text: p.answer })));
+
+      quiz.matchState = {
+        selectedLeft: null,
+        matchedIds: new Set(),
+        missedIds: new Set(),
+        mistakesInRound: 0
+      };
+
+      body.innerHTML = `
+        <div class="space-y-4 animate-pop">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-sky-100 text-sky-700">Tap Matching Pairs</span>
+            <span class="text-xs font-bold text-slate-400" id="matchCount">0 / ${pairs.length}</span>
+          </div>
+          <p class="text-sm font-bold text-slate-700">Tap a word on the left, then tap its synonym/opposite on the right.</p>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-2.5" id="matchLeft">
+              ${leftList.map(l => `
+                <button data-side="left" data-id="${l.id}" class="match-btn duo-card-3d w-full rounded-2xl border-2 border-slate-200 bg-white p-3.5 text-center font-bold text-sm sm:text-base text-slate-800 deva">${l.text}</button>
+              `).join("")}
+            </div>
+            <div class="space-y-2.5" id="matchRight">
+              ${rightList.map(r => `
+                <button data-side="right" data-id="${r.id}" class="match-btn duo-card-3d w-full rounded-2xl border-2 border-slate-200 bg-white p-3.5 text-center font-bold text-sm sm:text-base text-slate-800 deva">${r.text}</button>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+        <div class="text-xs text-slate-400 font-medium text-center">Match all pairs to continue</div>
+      `;
+
+      body.querySelectorAll(".match-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (quiz.answered) return;
+          const side = btn.dataset.side;
+          const id = btn.dataset.id;
+          if (quiz.matchState.matchedIds.has(id) && side === "left") return;
+
+          if (side === "left") {
+            body.querySelectorAll('[data-side="left"]').forEach(b => b.classList.remove("border-sky-500", "bg-sky-50"));
+            quiz.matchState.selectedLeft = id;
+            btn.classList.add("border-sky-500", "bg-sky-50");
+          } else if (side === "right" && quiz.matchState.selectedLeft) {
+            const leftId = quiz.matchState.selectedLeft;
+            const leftBtn = body.querySelector(`[data-side="left"][data-id="${leftId}"]`);
+
+            if (leftId === id) {
+              playTone("correct");
+              quiz.matchState.matchedIds.add(id);
+              quiz.matchState.selectedLeft = null;
+              [leftBtn, btn].forEach(b => {
+                b.disabled = true;
+                b.classList.remove("border-sky-500", "bg-sky-50", "border-slate-200", "bg-white", "text-slate-800");
+                b.classList.add("border-emerald-700", "bg-emerald-600", "text-white", "opacity-90");
+              });
+              document.getElementById("matchCount").textContent = `${quiz.matchState.matchedIds.size} / ${pairs.length}`;
+
+              if (quiz.matchState.matchedIds.size === pairs.length) {
+                const allClean = quiz.matchState.mistakesInRound === 0;
+                pairs.forEach(pCard => {
+                  if (!quiz.matchState.missedIds.has(pCard.id)) {
+                    const pr = getCardProgress(pCard.id);
+                    state.progress[pCard.id] = {
+                      mastery: Math.min(3, pr.mastery + 1),
+                      mistakes: pr.mistakes,
+                      lastSeen: Date.now()
+                    };
+                  }
+                });
+                handleAnswer(pairs[0], allClean, "Matched all pairs!", item, true);
+              }
+            } else {
+              playTone("wrong");
+              quiz.matchState.mistakesInRound++;
+              quiz.matchState.missedIds.add(leftId);
+              recordMistake(leftId);
+              [leftBtn, btn].forEach(b => b.classList.add("border-rose-400", "bg-rose-50", "animate-shake"));
+              setTimeout(() => {
+                [leftBtn, btn].forEach(b => b.classList.remove("border-rose-400", "bg-rose-50", "animate-shake", "border-sky-50", "bg-sky-50"));
+                quiz.matchState.selectedLeft = null;
+              }, 380);
+            }
+          }
+        });
+      });
+    }
+
+    function renderSandhiChipsQuestion(body, item) {
+      const c = item.card;
+      // Build chip bank: correct parts + 2-3 distractor parts from other sandhis
+      const lesson = getActiveLesson();
+      const otherParts = shuffle(
+        lesson.cards
+          .filter(x => x.type === "sandhi" && x.id !== c.id && Array.isArray(x.parts))
+          .flatMap(x => x.parts)
+          .filter(p => !c.parts.includes(p))
+      ).slice(0, 3);
+
+      const bankChips = shuffle([...c.parts, ...otherParts]).map((text, idx) => ({ id: `chip_${idx}`, text }));
+      quiz.chipState = { selected: [], bank: bankChips };
+
+      body.innerHTML = `
+        <div class="space-y-4 animate-pop">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700">Tap Chips to Split Sandhi</span>
+            ${item.isRetry ? '<span class="text-xs font-extrabold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200">Retry Missed Word</span>' : ""}
+          </div>
+          <div class="py-2">
+            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 deva">${c.prompt}</div>
+            ${c.rule ? `<div class="text-xs text-indigo-600 font-bold mt-1">Rule hint: ${c.rule}</div>` : ""}
+          </div>
+
+          <!-- Answer Tray -->
+          <div id="chipTray" class="min-h-[58px] rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-3 flex flex-wrap items-center gap-2 deva">
+            <span class="text-xs text-slate-400 font-semibold">Tap word chips below in order…</span>
+          </div>
+
+          <!-- Chip Bank -->
+          <div id="chipBank" class="flex flex-wrap gap-2.5 pt-1">
+            ${bankChips.map(ch => `
+              <button data-chip-id="${ch.id}" class="chip-btn duo-card-3d px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white font-bold text-base text-slate-800 deva">${ch.text}</button>
+            `).join("")}
+          </div>
+        </div>
+        <div class="flex justify-end pt-2">
+          <button id="btnCheckChips" disabled class="duo-btn duo-green-3d py-2.5 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm disabled:opacity-40 disabled:cursor-not-allowed">
+            Check Split
+          </button>
+        </div>
+      `;
+
+      function redrawChips() {
+        const tray = document.getElementById("chipTray");
+        const checkBtn = document.getElementById("btnCheckChips");
+        if (quiz.chipState.selected.length === 0) {
+          tray.innerHTML = `<span class="text-xs text-slate-400 font-semibold">Tap word chips below in order…</span>`;
+          checkBtn.disabled = true;
+        } else {
+          tray.innerHTML = quiz.chipState.selected.map((ch, idx) => `
+            ${idx > 0 ? '<span class="font-extrabold text-slate-400">+</span>' : ""}
+            <button data-remove-id="${ch.id}" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-sm deva">${ch.text}</button>
+          `).join("");
+          checkBtn.disabled = quiz.chipState.selected.length < 2;
+
+          tray.querySelectorAll("[data-remove-id]").forEach(b => {
+            b.addEventListener("click", () => {
+              if (quiz.answered) return;
+              const rid = b.dataset.removeId;
+              quiz.chipState.selected = quiz.chipState.selected.filter(x => x.id !== rid);
+              const bankBtn = body.querySelector(`[data-chip-id="${rid}"]`);
+              if (bankBtn) bankBtn.classList.remove("opacity-30", "pointer-events-none");
+              redrawChips();
+            });
+          });
+        }
+      }
+
+      body.querySelectorAll(".chip-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (quiz.answered) return;
+          const ch = quiz.chipState.bank.find(x => x.id === btn.dataset.chipId);
+          if (!ch) return;
+          quiz.chipState.selected.push(ch);
+          btn.classList.add("opacity-30", "pointer-events-none");
+          redrawChips();
+        });
+      });
+
+      document.getElementById("btnCheckChips").addEventListener("click", () => {
+        if (quiz.answered) return;
+        const built = quiz.chipState.selected.map(x => x.text).join(" + ");
+        const isCorrect = built === c.answer;
+        document.getElementById("btnCheckChips").disabled = true;
+        handleAnswer(c, isCorrect, `${c.prompt} = ${c.answer}`, item);
+      });
+    }
+
+    function recordMistake(cardId) {
+      const p = getCardProgress(cardId);
+      state.progress[cardId] = {
+        mastery: Math.max(0, p.mastery - 1),
+        mistakes: p.mistakes + 1,
+        lastSeen: Date.now()
+      };
+      saveState();
+    }
+
+    function handleAnswer(card, isCorrect, detailText, item, skipRequeue = false) {
+      quiz.answered = true;
+      quiz.totalAttempts++;
+
+      const p = getCardProgress(card.id);
+      const xpGain = state.doubleXpRounds > 0 ? 20 : 10;
+      if (isCorrect) {
+        playTone("correct");
+        quiz.correctAttempts++;
+        quiz.roundXp += xpGain;
+        state.xp += xpGain;
+        state.streak += 1;
+        recordDailyStudy(xpGain);
+        state.progress[card.id] = {
+          mastery: Math.min(3, p.mastery + 1),
+          mistakes: p.mistakes,
+          lastSeen: Date.now()
+        };
+      } else {
+        playTone("wrong");
+        state.streak = 0;
+        if (!skipRequeue) {
+          recordMistake(card.id);
+          // Mistake Loop: re-queue this exact card 2 slots later (capped at 2 retries per round)
+          const retries = quiz.retryCounts[card.id] || 0;
+          if (retries < 2) {
+            quiz.retryCounts[card.id] = retries + 1;
+            const insertPos = Math.min(quiz.queue.length, quiz.currentIdx + 3);
+            quiz.queue.splice(insertPos, 0, {
+              type: item.type,
+              card,
+              isRetry: true
+            });
+          }
+        }
+      }
+      saveState();
+      renderStats();
+
+      // Show Feedback Footer
+      const footer = document.getElementById("quizFooter");
+      const icon = document.getElementById("feedbackIcon");
+      const title = document.getElementById("feedbackTitle");
+      const detail = document.getElementById("feedbackDetail");
+      const nextBtn = document.getElementById("btnNextQuestion");
+
+      footer.classList.remove("hidden", "bg-emerald-50", "border-emerald-200", "bg-rose-50", "border-rose-200");
+      if (isCorrect) {
+        footer.classList.add("bg-emerald-100", "border-emerald-400");
+        icon.className = "w-9 h-9 rounded-full flex items-center justify-center shrink-0 mt-0.5 bg-emerald-600 text-white";
+        icon.innerHTML = '<i data-lucide="check" class="w-5 h-5"></i>';
+        title.className = "font-extrabold text-base text-emerald-900";
+        title.textContent = `Nice! +${xpGain} XP`;
+        detail.className = "text-xs sm:text-sm mt-0.5 text-emerald-800 deva";
+        detail.textContent = card.hook ? `${detailText} • ${card.hook}` : detailText;
+        nextBtn.className = "duo-btn duo-green-3d py-2.5 px-6 rounded-xl font-extrabold text-sm text-white bg-emerald-500 hover:bg-emerald-600 shrink-0";
+      } else {
+        footer.classList.add("bg-rose-50", "border-rose-200");
+        icon.className = "w-9 h-9 rounded-full flex items-center justify-center shrink-0 mt-0.5 bg-rose-500 text-white";
+        icon.innerHTML = '<i data-lucide="rotate-ccw" class="w-5 h-5"></i>';
+        title.className = "font-extrabold text-base text-rose-800";
+        title.textContent = "Re-queued in Mistake Loop!";
+        detail.className = "text-xs sm:text-sm mt-0.5 text-rose-700 deva";
+        detail.textContent = `Correct: ${detailText}${card.hook ? ` (${card.hook})` : ""}`;
+        nextBtn.className = "duo-btn py-2.5 px-6 rounded-xl font-extrabold text-sm text-white bg-rose-500 hover:bg-rose-600 shrink-0";
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function finishRound() {
+      quiz.active = false;
+      if (quiz.roundKey) {
+        state.completedRounds[quiz.roundKey] = true;
+      }
+      if (state.doubleXpRounds > 0) {
+        state.doubleXpRounds -= 1;
+      }
+      saveState();
+      playTone("win");
+      if (window.confetti) {
+        confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+      }
+
+      const acc = quiz.totalAttempts > 0 ? Math.round((quiz.correctAttempts / quiz.totalAttempts) * 100) : 100;
+      const lesson = getActiveLesson();
+      const masteredCount = lesson.cards.filter(c => getCardProgress(c.id).mastery >= 3).length;
+
+      document.getElementById("summaryXp").textContent = `+${quiz.roundXp}`;
+      document.getElementById("summaryAcc").textContent = `${acc}%`;
+      document.getElementById("summaryMastered").textContent = String(masteredCount);
+
+      document.getElementById("viewQuiz").classList.add("hidden");
+      document.getElementById("viewSummary").classList.remove("hidden");
+      setupRewardWheel();
+      renderStats();
+    }
+
+    function startMistakeWorkout() {
+      const lesson = getActiveLesson();
+      const missed = lesson.cards.filter(c => getCardProgress(c.id).mistakes > 0 && getCardProgress(c.id).mastery < 3);
+      if (missed.length === 0) {
+        showToast("No missed words right now! Try a unit round.");
+        return;
+      }
+      const picked = missed.sort((a, b) => getCardProgress(b.id).mistakes - getCardProgress(a.id).mistakes).slice(0, 6);
+      startRound("Mistake Workout", picked);
+    }
+
+    function startSmartReview() {
+      const lesson = getActiveLesson();
+      const freshPool = shuffle(lesson.cards).sort((a, b) => {
+        const pa = getCardProgress(a.id);
+        const pb = getCardProgress(b.id);
+        const aRecent = lastSmartMixIds.has(a.id) ? 1 : 0;
+        const bRecent = lastSmartMixIds.has(b.id) ? 1 : 0;
+        if (aRecent !== bRecent) return aRecent - bRecent;
+        if (pa.mastery !== pb.mastery) return pa.mastery - pb.mastery;
+        return pa.lastSeen - pb.lastSeen;
+      });
+      const picked = freshPool.slice(0, 6);
+      lastSmartMixIds = new Set(picked.map(c => c.id));
+      startRound("Smart SRS Mix", picked);
+    }
+
+    // =========================================================
+    // 9. PDF & TEXT PARSER (IN-BROWSER WITH PDF.JS)
+    // =========================================================
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    function makeAutoSceneSvg(sanskritText, marathiMeaning, idx) {
+      const txt = `${sanskritText || ""} ${marathiMeaning || ""}`;
+
+      // 1. Food vs Knowledge (अन्नदान vs विद्यादान)
+      if (/अन्न|विद्यादान|क्षणिक|भूक|यावज्जीव/.test(txt)) {
+        return `<svg viewBox="0 0 320 140" class="w-full h-full max-w-sm">
+          <g transform="translate(28, 38)">
+            <path d="M10 42 Q40 68 70 42 Z" fill="#f59e0b"/>
+            <ellipse cx="40" cy="42" rx="30" ry="7" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="40" y="76" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">अन्न (क्षणिक)</text>
+          </g>
+          <path d="M122 72 L152 72" stroke="#10b981" stroke-width="3" stroke-dasharray="4 3"/>
+          <polygon points="152,67 162,72 152,77" fill="#10b981"/>
+          <g transform="translate(178, 28)">
+            <path d="M10 34 Q42 20 74 34 Q106 20 120 34 L120 82 Q90 70 65 84 Q38 70 10 82 Z" fill="#ffffff" stroke="#059669" stroke-width="2.5"/>
+            <line x1="65" y1="34" x2="65" y2="84" stroke="#059669" stroke-width="2"/>
+            <circle cx="65" cy="14" r="10" fill="#fbbf24"><animate attributeName="r" values="9;12;9" dur="1.8s" repeatCount="indefinite"/></circle>
+            <text x="65" y="102" text-anchor="middle" font-size="10" font-weight="800" fill="#065f46">विद्या (आयुष्यभर)</text>
+          </g>
+        </svg>`;
+      }
+
+      // 2. Good Conduct (आचार / धर्म / तप / सन्मान)
+      if (/आचार|तपः|साध्यते|वर्तन|सन्मान/.test(txt)) {
+        return `<svg viewBox="0 0 320 140" class="w-full h-full max-w-sm">
+          <circle cx="160" cy="56" r="40" fill="#fef3c7" opacity="0.7"><animate attributeName="r" values="36;42;36" dur="2.2s" repeatCount="indefinite"/></circle>
+          <circle cx="160" cy="48" r="14" fill="#fb923c"/>
+          <path d="M135 94 Q160 66 185 94 Z" fill="#0d9488"/>
+          <polygon points="160,12 164,22 175,22 166,28 169,38 160,32 151,38 154,28 145,22 156,22" fill="#f59e0b"/>
+          <text x="160" y="118" text-anchor="middle" font-size="11" font-weight="800" fill="#0f766e">आचारः परमो धर्मः</text>
+        </svg>`;
+      }
+
+      // 3. Effort, Courage & Success (उद्यम / साहस / धैर्य / पराक्रम / देव सहाय)
+      if (/उद्यम|साहस|धैर्य|पराक्रम|सहायकृत्|नशिब/.test(txt)) {
+        return `<svg viewBox="0 0 320 140" class="w-full h-full max-w-sm">
+          <rect x="45" y="95" width="46" height="22" rx="4" fill="#94a3b8"/>
+          <rect x="95" y="75" width="46" height="42" rx="4" fill="#64748b"/>
+          <rect x="145" y="55" width="46" height="62" rx="4" fill="#0ea5e9"/>
+          <rect x="195" y="35" width="52" height="82" rx="4" fill="#10b981"/>
+          <line x1="221" y1="35" x2="221" y2="12" stroke="#0f172a" stroke-width="2.5"/>
+          <polygon points="221,12 246,19 221,26" fill="#f59e0b"><animate attributeName="opacity" values="0.75;1;0.75" dur="1.4s" repeatCount="indefinite"/></polygon>
+          <circle cx="168" cy="40" r="9" fill="#f97316"><animateMotion path="M0,0 L48,-20 L0,0" dur="3s" repeatCount="indefinite"/></circle>
+        </svg>`;
+      }
+
+      // 4. 5 Student Qualities (काकदृष्टि / बकध्यान / श्वाननिद्रा / अल्पाहारी)
+      if (/काक|बक|श्वान|अल्पाहार|गृहत्याग|जागरूक/.test(txt)) {
+        return `<svg viewBox="0 0 320 140" class="w-full h-full max-w-sm">
+          <circle cx="105" cy="64" r="32" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+          <circle cx="105" cy="64" r="18" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+          <circle cx="105" cy="64" r="7" fill="#ef4444"><animate attributeName="r" values="6;9;6" dur="1.5s" repeatCount="indefinite"/></circle>
+          <path d="M180 96 L250 96 L242 112 L188 112 Z" fill="#8b5cf6"/>
+          <rect x="192" y="58" width="46" height="34" rx="4" fill="#ffffff" stroke="#7c3aed" stroke-width="2.5"/>
+          <circle cx="215" cy="36" r="10" fill="#fde047"/>
+          <text x="160" y="130" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">एकाग्रता • जागरूकता</text>
+        </svg>`;
+      }
+
+      // 5. Health & Daily Routine (दिनान्ते दुग्धम् / निशान्ते जलम् / भोजनान्ते तक्रम्)
+      if (/दुग्ध|तक्र|वैद्य|दिनान्ते|निशान्ते|आरोग्य/.test(txt)) {
+        return `<svg viewBox="0 0 320 140" class="w-full h-full max-w-sm">
+          <g transform="translate(36, 36)">
+            <circle cx="26" cy="18" r="12" fill="#6366f1"/>
+            <rect x="10" y="38" width="32" height="36" rx="5" fill="#ffffff" stroke="#6366f1" stroke-width="2"/>
+            <text x="26" y="88" text-anchor="middle" font-size="9.5" font-weight="700" fill="#312e81">दुग्धम्</text>
+          </g>
+          <g transform="translate(134, 36)">
+            <circle cx="26" cy="18" r="12" fill="#f59e0b"><animate attributeName="r" values="11;13;11" dur="2s" repeatCount="indefinite"/></circle>
+            <rect x="10" y="38" width="32" height="36" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+            <text x="26" y="88" text-anchor="middle" font-size="9.5" font-weight="700" fill="#075985">जलम्</text>
+          </g>
+          <g transform="translate(232, 36)">
+            <circle cx="26" cy="18" r="12" fill="#10b981"/>
+            <rect x="10" y="38" width="32" height="36" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="26" y="88" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">तक्रम्</text>
+          </g>
+        </svg>`;
+      }
+
+      // 6. Nature Helping Others (रविश्चन्द्रो घना वृक्षाः नदी गावश्च सज्जनाः)
+      if (/रवि|चन्द्र|परोपकार|निर्मिता|नदी|गाव/.test(txt)) {
+        return `<svg viewBox="0 0 320 140" class="w-full h-full max-w-sm">
+          <circle cx="58" cy="34" r="18" fill="#f59e0b"><animate attributeName="r" values="16;19;16" dur="2.2s" repeatCount="indefinite"/></circle>
+          <g transform="translate(115, 18)">
+            <circle cx="25" cy="22" r="14" fill="#64748b"/><circle cx="44" cy="20" r="16" fill="#475569"/><circle cx="62" cy="24" r="13" fill="#64748b"/>
+            <line x1="30" y1="42" x2="26" y2="58" stroke="#38bdf8" stroke-width="2.5"><animate attributeName="y1" values="40;46;40" dur="1s" repeatCount="indefinite"/></line>
+            <line x1="48" y1="42" x2="44" y2="58" stroke="#38bdf8" stroke-width="2.5"><animate attributeName="y1" values="44;50;44" dur="1.1s" repeatCount="indefinite"/></line>
+          </g>
+          <rect x="242" y="64" width="10" height="36" fill="#78350f"/>
+          <circle cx="247" cy="52" r="22" fill="#16a34a"/>
+          <path d="M0 105 Q80 96 160 105 T320 105 L320 140 L0 140 Z" fill="#38bdf8" opacity="0.55"/>
+        </svg>`;
+      }
+
+      // 6 distinct artistic fallbacks so scenes 1..6 never repeat even on unknown PDFs
+      const fallbacks = [
+        `<svg viewBox="0 0 320 140" class="w-full h-full max-w-sm">
+          <path d="M0 105 Q160 70 320 105 L320 140 L0 140 Z" fill="#86efac"/>
+          <circle cx="160" cy="64" r="24" fill="#fbbf24"><animate attributeName="cy" values="66;58;66" dur="2.8s" repeatCount="indefinite"/></circle>
+        </svg>`,
+        `<svg viewBox="0 0 320 140" class="w-full h-full max-w-sm">
+          <ellipse cx="160" cy="95" rx="70" ry="16" fill="#bae6fd"/>
+          <path d="M160 36 Q180 65 160 88 Q140 65 160 36 Z" fill="#f472b6"/>
+          <path d="M140 48 Q160 72 152 88 Q128 74 140 48 Z" fill="#ec4899"/>
+          <path d="M180 48 Q160 72 168 88 Q192 74 180 48 Z" fill="#ec4899"/>
+        </svg>`,
+        `<svg viewBox="0 0 320 140" class="w-full h-full max-w-sm">
+          <polygon points="80,115 160,30 240,115" fill="#64748b"/>
+          <polygon points="160,30 185,58 135,58" fill="#f8fafc"/>
+        </svg>`,
+        `<svg viewBox="0 0 320 140" class="w-full h-full max-w-sm">
+          <ellipse cx="160" cy="95" rx="45" ry="14" fill="#d97706"/>
+          <path d="M160 38 Q174 60 160 80 Q146 60 160 38 Z" fill="#fbbf24"><animate attributeName="opacity" values="0.7;1;0.7" dur="1.4s" repeatCount="indefinite"/></path>
+        </svg>`,
+        `<svg viewBox="0 0 320 140" class="w-full h-full max-w-sm">
+          <rect x="95" y="40" width="130" height="68" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="3"/>
+          <line x1="160" y1="40" x2="160" y2="108" stroke="#0d9488" stroke-width="2"/>
+          <circle cx="128" cy="64" r="10" fill="#a7f3d0"/><circle cx="192" cy="64" r="10" fill="#fde68a"/>
+        </svg>`,
+        `<svg viewBox="0 0 320 140" class="w-full h-full max-w-sm">
+          <circle cx="95" cy="52" r="18" fill="#38bdf8"/>
+          <circle cx="225" cy="52" r="18" fill="#a855f7"/>
+          <path d="M0 108 Q80 96 160 108 T320 108 L320 140 L0 140 Z" fill="#6ee7b7"/>
+        </svg>`
+      ];
+      return fallbacks[idx % fallbacks.length];
+    }
+
+    function parseTextbookText(rawText) {
+      const lines = rawText
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      const extracted = [];
+      const storyScenes = [];
+      let sectionHint = "vocab";
+      const seen = new Set();
+
+      // Pass 1: Detect Subhashitas (verses ending in ॥१॥ / ।।1।।) + अन्वयः + अर्थः
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (/([॥।]{1,2})\s*[०-९0-9]+\s*[॥।]{1,2}|\.\.\s*[०-९0-9]+\s*\.\./.test(line)) {
+          const prevLine = i > 0 && /[\u0900-\u097F]/.test(lines[i - 1]) && !/अर्थ|अन्वय|–|-|:/.test(lines[i - 1]) ? lines[i - 1] : "";
+          const verse = (prevLine ? prevLine + " " : "") + line;
+          const cleanVerse = verse.replace(/([॥।]{1,2})\s*[०-९0-9]+\s*[॥।]{1,2}|\.\.\s*[०-९0-9]+\s*\.\./g, "").trim();
+
+          // Grab nearby अन्वयः and अर्थः
+          let anvaya = "";
+          let marathiMeaning = "";
+          for (let j = i + 1; j < Math.min(lines.length, i + 20); j++) {
+            if (/^अन्वयः/.test(lines[j])) {
+              anvaya = lines[j].replace(/^अन्वयः\s*[:-]*\s*/, "");
+            } else if (/^अर्थः/.test(lines[j])) {
+              marathiMeaning = lines[j].replace(/^अर्थः\s*[:-]*\s*/, "");
+              for (let k = j + 1; k < Math.min(lines.length, j + 8); k++) {
+                if (/^(अन्वयः|अर्थः|सुभाषितांश|कोष्ठकात्|विलोम|सन्धि|१\.|[०-९]+\.)/.test(lines[k]) || /–|-|॥/.test(lines[k])) break;
+                marathiMeaning += " " + lines[k];
+              }
+              marathiMeaning = marathiMeaning.trim();
+              break;
+            }
+          }
+
+          // Split verse into 4 quarter-lines (padas) for Tap-in-Order drill
+          const words = cleanVerse.replace(/[।॥]/g, " ").split(/\s+/).filter(Boolean);
+          if (words.length >= 6 && !seen.has(cleanVerse)) {
+            seen.add(cleanVerse);
+            const q = Math.ceil(words.length / 4);
+            const padas = [
+              words.slice(0, q).join(" "),
+              words.slice(q, q * 2).join(" "),
+              words.slice(q * 2, q * 3).join(" "),
+              words.slice(q * 3).join(" ")
+            ].filter(Boolean);
+
+            extracted.push({
+              id: `imp_subh_${Date.now()}_${i}`,
+              type: "subhashita",
+              prompt: marathiMeaning ? marathiMeaning.slice(0, 160) : (anvaya || "Arrange the Subhashita lines in order"),
+              parts: padas,
+              answer: padas.join(" "),
+              hook: marathiMeaning ? `अर्थः: ${marathiMeaning}` : (anvaya ? `अन्वयः: ${anvaya}` : cleanVerse)
+            });
+
+            if (padas.length >= 2 && marathiMeaning) {
+              extracted.push({
+                id: `imp_subhq_${Date.now()}_${i}`,
+                type: "subhashita_quiz",
+                prompt: `${padas[0]} ${padas[1]} ...`,
+                answer: marathiMeaning.split(/[।.]/)[0].trim().slice(0, 95),
+                meaning: `अन्वयः: ${anvaya || cleanVerse}`,
+                hook: `${padas.slice(2).join(" ")}`
+              });
+            }
+
+            storyScenes.push({
+              sanskrit: verse,
+              marathi: marathiMeaning || anvaya || "सुभाषितम्",
+              english: anvaya ? `Anvaya: ${anvaya}` : "Tap Narrate to hear this Subhashita",
+              svg: makeAutoSceneSvg(verse, marathiMeaning, storyScenes.length)
+            });
+          }
+        }
+      }
+
+      // Pass 2: Extract multi-column vocab, synonyms, opposites, and sandhis
+      lines.forEach((line, idx) => {
+        if (/पर्याय/.test(line)) { sectionHint = "synonym"; return; }
+        if (/विलोम|विरुद्ध/.test(line)) { sectionHint = "antonym"; return; }
+        if (/सन्धि|संधि/.test(line)) { sectionHint = "sandhi"; return; }
+        if (/^(अर्थ|अन्वय)/.test(line)) return;
+
+        // Skip MCQ question lines like "अ) ... आ) ..." or "१. ...?"
+        if (/^[अआइई]\)|[?]\s*$/.test(line)) return;
+
+        // Sandhi line with '+' (handles both "combined  p1 + p2" AND "p1 + p2  combined")
+        if (line.includes("+")) {
+          const clean = line.replace(/^[०-९0-9]+[\.\)]\s*|^[कखगघङ][\.\)]\s*/, "");
+          const lrMatch = clean.match(/^([^\s+]+)\s+([^\+]+(?:\+[^\+]+)+)$/);
+          const rlMatch = clean.match(/^([^\+]+(?:\+[^\+]+)+)\s{2,}([^\s+]+)$/);
+          let prompt = "", parts = [], rule = "सन्धिः";
+          if (rlMatch) {
+            parts = rlMatch[1].split("+").map(x => x.trim()).filter(Boolean);
+            prompt = rlMatch[2].trim();
+          } else if (lrMatch) {
+            prompt = lrMatch[1].trim();
+            parts = lrMatch[2].split("+").map(x => x.trim()).filter(Boolean);
+          }
+          if (prompt && parts.length >= 2 && !seen.has(prompt)) {
+            seen.add(prompt);
+            extracted.push({
+              id: `imp_snd_${Date.now()}_${idx}`,
+              type: "sandhi",
+              prompt,
+              parts,
+              answer: parts.join(" + "),
+              rule,
+              hook: `${prompt} = ${parts.join(" + ")}`
+            });
+          }
+          return;
+        }
+
+        // Split 2-column lines with multiple '–' or '-' pairs (e.g. "अन्नदानम् – अन्नदान   परम् – श्रेष्ठ")
+        const dashPairs = [...line.matchAll(/([^\s–—\-:][^–—\-:]{0,24}?)\s*[–—\-]\s*([^–—\-:\n]{1,35}?)(?=\s{2,}[^\s–—\-:]+\s*[–—\-]|$)/g)];
+        if (dashPairs.length > 0) {
+          dashPairs.forEach((m, pIdx) => {
+            const left = m[1].trim().replace(/^[०-९0-9]+[\.\)]\s*/, "");
+            const rightAll = m[2].trim();
+            const firstRight = rightAll.split(/[,/]/)[0].trim();
+            if (left && firstRight && left.length <= 24 && !seen.has(left)) {
+              seen.add(left);
+              const cardType = sectionHint === "sandhi" ? "vocab" : sectionHint;
+              extracted.push({
+                id: `imp_${cardType}_${Date.now()}_${idx}_${pIdx}`,
+                type: cardType,
+                prompt: left,
+                answer: firstRight,
+                meaning: rightAll,
+                hook: `${left} → ${rightAll}`
+              });
+            }
+          });
+          return;
+        }
+
+        // Multi-space 2-column synonym / vocab pairs (e.g. "अन्नम्   भोजनम्    विद्या   ज्ञानम्")
+        const cols = line.split(/\s{3,}/).map(c => c.trim()).filter(Boolean);
+        if (cols.length >= 2 && cols.length % 2 === 0 && cols.every(c => c.split(/\s+/).length <= 2)) {
+          for (let k = 0; k < cols.length; k += 2) {
+            const left = cols[k];
+            const right = cols[k + 1];
+            if (left && right && !seen.has(left)) {
+              seen.add(left);
+              const cardType = sectionHint === "antonym" ? "antonym" : "synonym";
+              extracted.push({
+                id: `imp_${cardType}_${Date.now()}_${idx}_${k}`,
+                type: cardType,
+                prompt: left,
+                answer: right,
+                hook: `${left} → ${right}`
+              });
+            }
+          }
+        }
+      });
+
+      if (extracted.length === 0) {
+        lines.forEach((line, idx) => {
+          const clean = line.replace(/^[०-९0-9]+[\.\)]\s*/, "").replace(/[।॥]+$/, "").trim();
+          const words = clean.split(/\s+/).filter(Boolean);
+          if (/[\u0900-\u097F]/.test(clean) && words.length >= 3 && words.length <= 14 && !seen.has(clean)) {
+            seen.add(clean);
+            let parts = words;
+            if (words.length > 7) {
+              parts = [];
+              const step = Math.ceil(words.length / 5);
+              for (let w = 0; w < words.length; w += step) {
+                parts.push(words.slice(w, w + step).join(" "));
+              }
+            }
+            extracted.push({
+              id: `imp_sent_${Date.now()}_${idx}`,
+              type: "sentence",
+              prompt: `Arrange the line (${parts.length} parts)`,
+              parts,
+              answer: parts.join(" "),
+              hook: clean
+            });
+          }
+        });
+      }
+
+      if (storyScenes.length === 0) {
+        const proseLines = lines.filter(l => /[\u0900-\u097F]/.test(l) && l.split(/\s+/).length >= 5 && !/[–\-:]/.test(l) && !/^[०-९0-9]+\./.test(l));
+        proseLines.slice(0, 8).forEach((pl, idx) => {
+          storyScenes.push({
+            sanskrit: pl,
+            marathi: "Uploaded Lesson Scene " + (idx + 1),
+            english: "Tap Narrate to listen to this Sanskrit line",
+            svg: makeAutoSceneSvg(pl, "", idx)
+          });
+        });
+      }
+
+      parseTextbookText._lastScenes = storyScenes;
+      return extracted;
+    }
+
+    function showImportPreview(cards, statusMsg, isError = false) {
+      const statusEl = document.getElementById("importStatus");
+      statusEl.className = `text-xs font-semibold px-3 py-2 rounded-xl ${isError ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"}`;
+      statusEl.textContent = statusMsg;
+      statusEl.classList.remove("hidden");
+
+      const box = document.getElementById("importPreviewBox");
+      if (!cards || cards.length === 0) {
+        box.classList.add("hidden");
+        return;
+      }
+
+      importedPreviewCards = cards;
+      box.classList.remove("hidden");
+      document.getElementById("importCountLabel").textContent = `${cards.length} cards ready to import`;
+      document.getElementById("importPreviewList").innerHTML = cards.map(c => `
+        <div class="rounded-xl border border-slate-200 p-2.5 bg-slate-50 deva">
+          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${typeColor(c.type)}">${c.type}</span>
+          <div class="font-bold text-sm text-slate-900 mt-1">${c.prompt} → <span class="text-emerald-700">${c.answer}</span></div>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================
+    // 10. EVENT LISTENERS
+    // =========================================================
+    document.querySelectorAll(".nav-tab").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("lessonSelect").addEventListener("change", e => {
+      state.activeLessonId = e.target.value;
+      saveState();
+      renderLearnView();
+    });
+
+    document.getElementById("btnSoundToggle").addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      saveState();
+      renderStats();
+    });
+
+    document.getElementById("btnMistakeWorkout").addEventListener("click", startMistakeWorkout);
+    document.getElementById("btnSmartReview").addEventListener("click", startSmartReview);
+
+    document.getElementById("btnExitQuiz").addEventListener("click", () => {
+      quiz.active = false;
+      switchTab("learn");
+    });
+
+    document.getElementById("btnNextQuestion").addEventListener("click", () => {
+      quiz.currentIdx++;
+      renderQuestion();
+    });
+
+    document.getElementById("btnSummaryHome").addEventListener("click", () => switchTab("learn"));
+    document.getElementById("btnSummaryMistakes").addEventListener("click", startSmartReview);
+
+    document.querySelectorAll(".bank-filter").forEach(btn => {
+      btn.addEventListener("click", () => {
+        bankFilter = btn.dataset.filter;
+        renderBankView();
+      });
+    });
+
+    document.getElementById("btnResetProgress").addEventListener("click", () => {
+      state.xp = 0;
+      state.streak = 0;
+      state.progress = {};
+      saveState();
+      renderStats();
+      renderBankView();
+      showToast("Progress reset for a fresh start.");
+    });
+
+    document.getElementById("btnParseText").addEventListener("click", () => {
+      const txt = document.getElementById("pasteTextInput").value.trim();
+      if (!txt) {
+        showImportPreview([], "Paste some textbook lines first.", true);
+        return;
+      }
+      const cards = parseTextbookText(txt);
+      if (cards.length === 0) {
+        showImportPreview([], "Could not detect pairs. Use format like 'वृक्षः - तरुः' or 'गृहाणेमाम्  गृहाण + इमाम्'.", true);
+      } else {
+        showImportPreview(cards, `Extracted ${cards.length} cards from text!`);
+      }
+    });
+
+    document.getElementById("pdfFileInput").addEventListener("change", async e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      document.getElementById("pdfFileName").textContent = file.name;
+      document.getElementById("newLessonTitle").value = file.name.replace(/\.pdf$/i, "");
+
+      if (!window.pdfjsLib) {
+        showImportPreview([], "PDF reader library is still loading. Try pasting text or retry in a moment.", true);
+        return;
+      }
+
+      try {
+        showImportPreview([], "Reading PDF pages…");
+        const { fullText, numPages } = await extractPdfText(file);
+        const cards = parseTextbookText(fullText);
+        if (cards.length === 0) {
+          document.getElementById("pasteTextInput").value = fullText.trim().slice(0, 4000);
+          showImportPreview([], `Read ${numPages} page(s), but couldn't auto-detect pairs. Raw text was placed in the box above so you can inspect or format it.`, true);
+        } else {
+          showImportPreview(cards, `Parsed ${numPages} page(s) and extracted ${cards.length} cards!`);
+        }
+      } catch (err) {
+        showImportPreview([], `Could not read PDF (${err && err.message ? err.message : "unknown error"}). Try pasting the text lines instead.`, true);
+      }
+    });
+
+    document.getElementById("btnSaveImportedLesson").addEventListener("click", () => {
+      if (importedPreviewCards.length === 0) return;
+      const title = document.getElementById("newLessonTitle").value.trim() || "Custom Sanskrit Lesson";
+      const newLesson = {
+        id: `lesson_${Date.now()}`,
+        title,
+        cards: importedPreviewCards,
+        storyScenes: parseTextbookText._lastScenes || []
+      };
+      state.lessons.push(newLesson);
+      state.activeLessonId = newLesson.id;
+      saveState();
+      importedPreviewCards = [];
+      document.getElementById("importPreviewBox").classList.add("hidden");
+      document.getElementById("importStatus").classList.add("hidden");
+      switchTab("learn");
+      showToast(`Saved "${title}"!`);
+    });
+
+    function openSaveModal() {
+      document.getElementById("modalLessonCount").textContent = String(state.lessons.length);
+      document.getElementById("modalTrackedCount").textContent = String(Object.keys(state.progress).length);
+      document.getElementById("saveModal").classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById("btnOpenSaveModal").addEventListener("click", openSaveModal);
+    document.getElementById("btnCloseSaveModal").addEventListener("click", () => {
+      document.getElementById("saveModal").classList.add("hidden");
+    });
+    document.getElementById("saveModal").addEventListener("click", e => {
+      if (e.target.id === "saveModal") document.getElementById("saveModal").classList.add("hidden");
+    });
+
+    document.getElementById("btnDownloadBackup").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `sanskrit-duo-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Backup downloaded!");
+    });
+
+    document.getElementById("restoreBackupInput").addEventListener("change", async e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed || !Array.isArray(parsed.lessons)) {
+          showToast("Invalid backup file.");
+          return;
+        }
+        state = parsed;
+        saveState();
+        document.getElementById("saveModal").classList.add("hidden");
+        renderLearnView();
+        showToast("Backup restored!");
+      } catch (err) {
+        showToast("Could not read backup file.");
+      }
+      e.target.value = "";
+    });
+
+    let welcomeCards = [];
+
+    async function readFileAsArrayBuffer(file) {
+      if (file.arrayBuffer) return await file.arrayBuffer();
+      return await new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(fr.result);
+        fr.onerror = () => reject(fr.error);
+        fr.readAsArrayBuffer(file);
+      });
+    }
+
+    function sliceFromPdfHeader(uint8) {
+      // Some WhatsApp / school-exported PDFs have leading bytes before %PDF-
+      const limit = Math.min(uint8.length - 5, 2048);
+      for (let i = 0; i <= limit; i++) {
+        if (uint8[i] === 0x25 && uint8[i + 1] === 0x50 && uint8[i + 2] === 0x44 && uint8[i + 3] === 0x46 && uint8[i + 4] === 0x2D) {
+          return i === 0 ? uint8 : uint8.slice(i);
+        }
+      }
+      return uint8;
+    }
+
+    async function extractPdfText(file) {
+      const buf = await readFileAsArrayBuffer(file);
+      const rawBytes = sliceFromPdfHeader(new Uint8Array(buf));
+      const baseOpts = {
+        disableWorker: true,
+        cMapUrl: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/",
+        cMapPacked: true,
+        standardFontDataUrl: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/standard_fonts/",
+        useSystemFonts: true,
+        ignoreErrors: true
+      };
+
+      let pdf;
+      try {
+        pdf = await pdfjsLib.getDocument({ ...baseOpts, data: rawBytes.slice() }).promise;
+      } catch (e1) {
+        try {
+          pdf = await pdfjsLib.getDocument({ data: rawBytes.slice(), disableWorker: true }).promise;
+        } catch (e2) {
+          throw new Error(e2 && e2.name === "PasswordException" ? "PDF is password-protected" : (e2 && e2.message ? e2.message : "Invalid or corrupted PDF"));
+        }
+      }
+
+      let fullText = "";
+      for (let p = 1; p <= pdf.numPages; p++) {
+        try {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          let lastY = null;
+          let line = "";
+          (content.items || []).forEach(item => {
+            if (!item || typeof item.str !== "string") return;
+            const y = item.transform && item.transform.length > 5 ? Math.round(item.transform[5]) : lastY;
+            if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) {
+              fullText += line + "\n";
+              line = "";
+            }
+            line += (line ? " " : "") + item.str;
+            if (y !== null) lastY = y;
+          });
+          if (line) fullText += line + "\n";
+        } catch (pageErr) {
+          // Skip a single malformed page rather than failing the entire PDF
+        }
+      }
+      return { fullText, numPages: pdf.numPages };
+    }
+
+    document.getElementById("btnBrandHome").addEventListener("click", showWelcomeScreen);
+    document.getElementById("btnContinueLesson").addEventListener("click", () => switchTab("learn"));
+
+    document.getElementById("welcomePdfInput").addEventListener("change", async e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      document.getElementById("welcomePdfTitle").textContent = file.name;
+      document.getElementById("welcomeLessonTitle").value = file.name.replace(/\.pdf$/i, "");
+      const st = document.getElementById("welcomeStatus");
+      const box = document.getElementById("welcomePreviewBox");
+
+      if (!window.pdfjsLib) {
+        st.className = "text-xs font-semibold px-3.5 py-2.5 rounded-xl bg-rose-50 text-rose-700";
+        st.textContent = "PDF reader is still loading. Try again in a second or tap Continue below.";
+        st.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        st.className = "text-xs font-semibold px-3.5 py-2.5 rounded-xl bg-emerald-50 text-emerald-700";
+        st.textContent = "Reading PDF pages and building custom drills…";
+        st.classList.remove("hidden");
+        const { fullText, numPages } = await extractPdfText(file);
+        welcomeCards = parseTextbookText(fullText);
+
+        if (welcomeCards.length === 0) {
+          box.classList.add("hidden");
+          st.className = "text-xs font-semibold px-3.5 py-2.5 rounded-xl bg-amber-50 text-amber-800";
+          const hasText = fullText.trim().length >= 15;
+          st.textContent = hasText
+            ? `Read ${numPages} page(s), but couldn't auto-detect standard pairs (legacy-font PDFs can be pasted in the Import PDF tab).`
+            : `Read ${numPages} page(s), but this PDF has no selectable text (it looks like a scanned photo PDF). Paste text in Import PDF instead.`;
+        } else {
+          const counts = {
+            vocab: welcomeCards.filter(c => c.type === "vocab").length,
+            synonym: welcomeCards.filter(c => c.type === "synonym").length,
+            antonym: welcomeCards.filter(c => c.type === "antonym").length,
+            sandhi: welcomeCards.filter(c => c.type === "sandhi").length
+          };
+          st.textContent = `Ready! Extracted ${welcomeCards.length} cards from ${numPages} page(s).`;
+          document.getElementById("welcomeBreakdown").innerHTML = [
+            counts.vocab ? `<span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-700">${counts.vocab} Vocab</span>` : "",
+            counts.synonym ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">${counts.synonym} Synonyms</span>` : "",
+            counts.antonym ? `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">${counts.antonym} Opposites</span>` : "",
+            counts.sandhi ? `<span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700">${counts.sandhi} Sandhis</span>` : "",
+            welcomeCards.filter(c => c.type === "subhashita").length ? `<span class="px-2.5 py-1 rounded-full bg-fuchsia-100 text-fuchsia-700">${welcomeCards.filter(c => c.type === "subhashita").length} Subhashitas</span>` : "",
+            (parseTextbookText._lastScenes && parseTextbookText._lastScenes.length) ? `<span class="px-2.5 py-1 rounded-full bg-teal-100 text-teal-700">${parseTextbookText._lastScenes.length} Story Scenes</span>` : ""
+          ].join("");
+          box.classList.remove("hidden");
+        }
+      } catch (err) {
+        box.classList.add("hidden");
+        st.className = "text-xs font-semibold px-3.5 py-2.5 rounded-xl bg-rose-50 text-rose-700";
+        st.textContent = `Could not read that PDF (${err && err.message ? err.message : "error"}). Try pasting text in Import PDF.`;
+        st.classList.remove("hidden");
+      }
+      e.target.value = "";
+    });
+
+    document.getElementById("btnStartWelcomePdf").addEventListener("click", () => {
+      if (welcomeCards.length === 0) return;
+      const title = document.getElementById("welcomeLessonTitle").value.trim() || "Custom PDF Lesson";
+      const newLesson = { id: `lesson_${Date.now()}`, title, cards: welcomeCards, storyScenes: parseTextbookText._lastScenes || [] };
+      state.lessons.push(newLesson);
+      state.activeLessonId = newLesson.id;
+      saveState();
+      welcomeCards = [];
+      document.getElementById("welcomePreviewBox").classList.add("hidden");
+      document.getElementById("welcomeStatus").classList.add("hidden");
+      switchTab("learn");
+      showToast(`Loaded "${title}"!`);
+    });
+
+    const WHEEL_PRIZES = [
+      { label: "+15 XP", color: "#10b981", weight: 30, apply: () => { state.xp += 15; return "Won +15 Bonus XP!"; } },
+      { label: "+25 XP", color: "#3b82f6", weight: 25, apply: () => { state.xp += 25; return "Won +25 Bonus XP!"; } },
+      { label: "2x XP", color: "#8b5cf6", weight: 15, apply: () => { state.doubleXpRounds += 1; return "Won 2x XP for your next round!"; } },
+      { label: "+50 XP", color: "#f59e0b", weight: 12, apply: () => { state.xp += 50; return "JACKPOT! +50 Bonus XP!"; } },
+      { label: "Erase Miss", color: "#ec4899", weight: 10, apply: () => {
+        const weak = Object.keys(state.progress).find(id => state.progress[id].mistakes > 0);
+        if (weak) state.progress[weak].mistakes = Math.max(0, state.progress[weak].mistakes - 1);
+        return "Won Mistake Eraser! Cleared 1 missed word.";
+      }},
+      { label: "🛡️ Freeze", color: "#0ea5e9", weight: 8, apply: () => { state.streakFreezes += 1; return "RARE DROP! 🛡️ Streak Freeze added!"; } }
+    ];
+
+    let wheelAngle = 0;
+    let wheelSpinning = false;
+    let wheelSpunThisRound = false;
+
+    function drawWheel(angle) {
+      const canvas = document.getElementById("rewardWheelCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = cx - 4;
+      const slice = (Math.PI * 2) / WHEEL_PRIZES.length;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      WHEEL_PRIZES.forEach((p, i) => {
+        const start = angle + i * slice;
+        const end = start + slice;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + slice / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 12px Inter, sans-serif";
+        ctx.fillText(p.label, r - 10, 4);
+        ctx.restore();
+      });
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+      ctx.fillStyle = "#0f172a";
+      ctx.fill();
+    }
+
+    function setupRewardWheel() {
+      wheelSpunThisRound = false;
+      wheelSpinning = false;
+      const btn = document.getElementById("btnSpinWheel");
+      btn.disabled = false;
+      btn.textContent = "Spin Reward Wheel!";
+      document.getElementById("wheelResultText").textContent = "Spin to win XP or rare Streak Freeze!";
+      drawWheel(wheelAngle);
+    }
+
+    document.getElementById("btnSpinWheel").addEventListener("click", () => {
+      if (wheelSpinning || wheelSpunThisRound) return;
+      wheelSpinning = true;
+      wheelSpunThisRound = true;
+      const btn = document.getElementById("btnSpinWheel");
+      btn.disabled = true;
+      btn.textContent = "Spinning…";
+
+      // Weighted random pick (Streak Freeze is rare at 8%)
+      const totalWeight = WHEEL_PRIZES.reduce((sum, p) => sum + p.weight, 0);
+      let roll = Math.random() * totalWeight;
+      let winIdx = 0;
+      for (let i = 0; i < WHEEL_PRIZES.length; i++) {
+        roll -= WHEEL_PRIZES[i].weight;
+        if (roll <= 0) { winIdx = i; break; }
+      }
+
+      const slice = (Math.PI * 2) / WHEEL_PRIZES.length;
+      const targetCenter = -Math.PI / 2 - (winIdx * slice + slice / 2);
+      const extraSpins = Math.PI * 2 * 5;
+      const startAngle = wheelAngle;
+      const finalAngle = startAngle + extraSpins + ((targetCenter - startAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+      const duration = 2600;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const ease = 1 - Math.pow(1 - t, 3);
+        wheelAngle = startAngle + (finalAngle - startAngle) * ease;
+        drawWheel(wheelAngle);
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          wheelSpinning = false;
+          const msg = WHEEL_PRIZES[winIdx].apply();
+          saveState();
+          renderStats();
+          document.getElementById("wheelResultText").textContent = msg;
+          btn.textContent = "Reward Claimed!";
+          playTone("win");
+          if (window.confetti) confetti({ particleCount: 50, spread: 55, origin: { y: 0.7 } });
+        }
+      }
+      requestAnimationFrame(animate);
+    });
+
+    function renderSentenceChipsQuestion(body, item) {
+      const c = item.card;
+      const isSubh = c.type === "subhashita";
+      const distractors = isSubh ? [] : ["अपि", "सह", "तत्र"].filter(w => !c.parts.includes(w)).slice(0, 2);
+      const bankChips = shuffle([...c.parts, ...distractors]).map((text, idx) => ({ id: `schip_${idx}`, text }));
+      quiz.chipState = { selected: [], bank: bankChips };
+
+      body.innerHTML = `
+        <div class="space-y-4 animate-pop">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg ${isSubh ? "bg-fuchsia-100 text-fuchsia-700" : "bg-teal-100 text-teal-700"}">${isSubh ? "Tap Lines in Order (सुभाषितम्)" : "Tap Words to Build Sentence"}</span>
+            ${item.isRetry ? '<span class="text-xs font-extrabold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200">Retry Missed</span>' : ""}
+          </div>
+          <div class="py-1">
+            <div class="text-base sm:text-lg font-extrabold text-slate-900 deva">${c.prompt}</div>
+          </div>
+          <div id="sentTray" class="min-h-[60px] rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-3 flex flex-wrap items-center gap-2 deva">
+            <span class="text-xs text-slate-400 font-semibold">Tap Sanskrit words below in order…</span>
+          </div>
+          <div id="sentBank" class="flex flex-wrap gap-2.5 pt-1">
+            ${bankChips.map(ch => `
+              <button data-schip-id="${ch.id}" class="schip-btn duo-card-3d px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white font-bold text-base text-slate-800 deva">${ch.text}</button>
+            `).join("")}
+          </div>
+        </div>
+        <div class="flex justify-end pt-2">
+          <button id="btnCheckSent" disabled class="duo-btn duo-green-3d py-2.5 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm disabled:opacity-40 disabled:cursor-not-allowed">
+            Check Sentence
+          </button>
+        </div>
+      `;
+
+      function redrawSent() {
+        const tray = document.getElementById("sentTray");
+        const checkBtn = document.getElementById("btnCheckSent");
+        if (quiz.chipState.selected.length === 0) {
+          tray.innerHTML = `<span class="text-xs text-slate-400 font-semibold">Tap Sanskrit words below in order…</span>`;
+          checkBtn.disabled = true;
+        } else {
+          tray.innerHTML = quiz.chipState.selected.map(ch => `
+            <button data-sremove-id="${ch.id}" class="px-3.5 py-1.5 rounded-xl bg-teal-600 text-white font-bold text-sm deva">${ch.text}</button>
+          `).join("");
+          checkBtn.disabled = quiz.chipState.selected.length < c.parts.length;
+          tray.querySelectorAll("[data-sremove-id]").forEach(b => {
+            b.addEventListener("click", () => {
+              if (quiz.answered) return;
+              const rid = b.dataset.sremoveId;
+              quiz.chipState.selected = quiz.chipState.selected.filter(x => x.id !== rid);
+              const bankBtn = body.querySelector(`[data-schip-id="${rid}"]`);
+              if (bankBtn) bankBtn.classList.remove("opacity-30", "pointer-events-none");
+              redrawSent();
+            });
+          });
+        }
+      }
+
+      body.querySelectorAll(".schip-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (quiz.answered) return;
+          const ch = quiz.chipState.bank.find(x => x.id === btn.dataset.schipId);
+          if (!ch) return;
+          quiz.chipState.selected.push(ch);
+          btn.classList.add("opacity-30", "pointer-events-none");
+          redrawSent();
+        });
+      });
+
+      document.getElementById("btnCheckSent").addEventListener("click", () => {
+        if (quiz.answered) return;
+        const built = quiz.chipState.selected.map(x => x.text).join(" ");
+        const isCorrect = built === c.answer;
+        document.getElementById("btnCheckSent").disabled = true;
+        handleAnswer(c, isCorrect, c.answer, item);
+      });
+    }
+
+    // Animated Story Theater (स्वभावो दुरतिक्रमः)
+    const STORY_SCENES = [
+      {
+        sanskrit: "भागीरथ्याः तीरे याज्ञवल्क्यो मुनिश्रेष्ठः न्यग्रोधवृक्षस्य छायायाम् उपविष्टः ।",
+        marathi: "भागीरथीच्या तीरावर श्रेष्ठ मुनी याज्ञवल्क्य वडाच्या झाडाच्या सावलीत बसले होते.",
+        english: "On the bank of the Bhagirathi, Sage Yajnavalkya sat under a banyan tree.",
+        svg: `<svg viewBox="0 0 320 140" class="w-full h-full max-w-sm">
+          <rect x="0" y="105" width="320" height="35" fill="#38bdf8" opacity="0.45"/>
+          <path d="M0 112 Q80 104 160 112 T320 112" stroke="#0284c7" stroke-width="2" fill="none"/>
+          <rect x="58" y="60" width="14" height="45" rx="4" fill="#92400e"/>
+          <circle cx="65" cy="45" r="32" fill="#16a34a"/>
+          <circle cx="45" cy="52" r="20" fill="#22c55e"/>
+          <circle cx="85" cy="52" r="20" fill="#22c55e"/>
+          <circle cx="150" cy="78" r="10" fill="#fed7aa"/>
+          <path d="M138 105 Q150 86 162 105 Z" fill="#f97316"/>
+          <circle cx="255" cy="28" r="14" fill="#facc15"><animate attributeName="r" values="13;15;13" dur="2.5s" repeatCount="indefinite"/></circle>
+        </svg>`
+      },
+      {
+        sanskrit: "श्येनस्य मुखात् परिभ्रष्टा काचन मूषिका तस्याङ्केऽपतत् । मुनिः तां कन्यकां कृत्वा अपालयत् ।",
+        marathi: "ससाण्याच्या तोंडातून पडलेली एक उंदरी त्यांच्या मांडीवर पडली. मुनींनी तिला मुलगी बनवून वाढवले.",
+        english: "A mouse fell from a hawk's beak into his lap. The sage turned her into a girl and raised her.",
+        svg: `<svg viewBox="0 0 320 140" class="w-full h-full max-w-sm">
+          <g><animateTransform attributeName="transform" type="translate" values="0,0; 18,-6; 0,0" dur="2.2s" repeatCount="indefinite"/>
+            <path d="M90 25 Q115 10 135 28 Q115 32 90 25 Z" fill="#78350f"/>
+            <circle cx="132" cy="24" r="5" fill="#78350f"/>
+          </g>
+          <g><animateTransform attributeName="transform" type="translate" values="0,0; 0,32; 0,32" dur="2.2s" repeatCount="indefinite"/>
+            <ellipse cx="130" cy="46" rx="9" ry="6" fill="#94a3b8"/>
+            <circle cx="138" cy="44" r="4" fill="#94a3b8"/>
+          </g>
+          <path d="M180 95 L235 95" stroke="#10b981" stroke-width="3" stroke-dasharray="4 4"/>
+          <circle cx="255" cy="70" r="11" fill="#fed7aa"/>
+          <path d="M242 112 L255 82 L268 112 Z" fill="#ec4899"/>
+        </svg>`
+      },
+      {
+        sanskrit: "साऽभणत् — 'पितः ! अतिदहनमेनं सूर्यं नाभिलषामि ।' सः 'मेघः ममाप्याच्छादकः' इति कथितम् ।",
+        marathi: "ती म्हणाली — 'बाबा! हा अतिशय उष्ण सूर्य मला नको.' सूर्य म्हणाला — 'मेघ माझ्यावरही आच्छादन घालतो.'",
+        english: "She rejected the scorching Sun, who said: 'The Cloud can even cover me!'",
+        svg: `<svg viewBox="0 0 320 140" class="w-full h-full max-w-sm">
+          <circle cx="110" cy="52" r="24" fill="#f59e0b"><animate attributeName="r" values="22;26;22" dur="2s" repeatCount="indefinite"/></circle>
+          <g><animateTransform attributeName="transform" type="translate" values="40,0; -15,0; 40,0" dur="3.5s" repeatCount="indefinite"/>
+            <circle cx="205" cy="54" r="18" fill="#475569"/>
+            <circle cx="225" cy="58" r="15" fill="#475569"/>
+            <circle cx="188" cy="58" r="14" fill="#475569"/>
+          </g>
+          <text x="160" y="118" text-anchor="middle" font-size="14" font-weight="bold" fill="#b45309">सूर्यः vs मेघः</text>
+        </svg>`
+      },
+      {
+        sanskrit: "मेघं दृष्ट्वा 'कृष्णवर्णः अयम्' इत्यनिन्दत् । मेघेन प्रेषितं वायुम् 'अतिचपलः' इति अनिन्दत् ।",
+        marathi: "मेघाला पाहून 'हा काळा आहे' म्हणून नाकारले. वायूला 'हा अतिशय चंचल आहे' असे म्हणून नाकारले.",
+        english: "She called the Cloud 'too dark', and the Wind 'too restless'.",
+        svg: `<svg viewBox="0 0 320 140" class="w-full h-full max-w-sm">
+          <path d="M40 50 Q110 35 180 50 T290 50" stroke="#0ea5e9" stroke-width="4" fill="none" stroke-linecap="round">
+            <animate attributeName="stroke-dasharray" values="10,20; 80,10; 10,20" dur="1.8s" repeatCount="indefinite"/>
+          </path>
+          <path d="M60 75 Q130 60 200 75 T280 75" stroke="#38bdf8" stroke-width="3" fill="none" stroke-linecap="round">
+            <animate attributeName="stroke-dasharray" values="20,15; 90,10; 20,15" dur="1.5s" repeatCount="indefinite"/>
+          </path>
+          <text x="160" y="118" text-anchor="middle" font-size="14" font-weight="bold" fill="#0369a1">वायुः अतिचपलः!</text>
+        </svg>`
+      },
+      {
+        sanskrit: "वायुना दर्शितं पर्वतं 'जडः कठिनः च' इति सा अनिन्दत् । गिरिवरः मूषकस्य स्तुतिमकरोत् ।",
+        marathi: "वायूने दाखवलेल्या पर्वताला 'जड व कठीण' म्हणून नाकारले. शेवटी पर्वताने उंदराची स्तुती केली.",
+        english: "She called the Mountain 'stiff and hard'. So the Mountain praised the Mouse as stronger!",
+        svg: `<svg viewBox="0 0 320 140" class="w-full h-full max-w-sm">
+          <polygon points="70,115 145,25 220,115" fill="#64748b"/>
+          <polygon points="145,25 168,55 122,55" fill="#e2e8f0"/>
+          <g><animateTransform attributeName="transform" type="translate" values="0,0; 8,0; 0,0" dur="1.4s" repeatCount="indefinite"/>
+            <ellipse cx="235" cy="105" rx="14" ry="9" fill="#94a3b8"/>
+            <circle cx="248" cy="100" r="6" fill="#94a3b8"/>
+            <path d="M220 105 Q205 98 200 108" stroke="#64748b" stroke-width="2" fill="none"/>
+          </g>
+        </svg>`
+      },
+      {
+        sanskrit: "सूर्यं भर्तारमुत्सृज्य पर्जन्यं मारुतं गिरिम् । स्वजातिं मूषिका प्राप्ता स्वभावो दुरतिक्रमः ॥",
+        marathi: "सूर्य, मेघ, वायू आणि पर्वत यांना सोडून उंदरी आपल्या जातीतील उंदराकडेच गेली. स्वभावावर मात करणे कठीण असते.",
+        english: "Rejecting Sun, Cloud, Wind, and Mountain, she chose her own kind—innate nature is hard to overcome!",
+        svg: `<svg viewBox="0 0 320 140" class="w-full h-full max-w-sm">
+          <ellipse cx="130" cy="90" rx="16" ry="10" fill="#94a3b8"/>
+          <circle cx="144" cy="84" r="7" fill="#94a3b8"/>
+          <ellipse cx="192" cy="90" rx="16" ry="10" fill="#64748b"/>
+          <circle cx="178" cy="84" r="7" fill="#64748b"/>
+          <path d="M155 58 C155 50 165 50 165 58 C165 65 160 70 160 70 C160 70 155 65 155 58 Z" fill="#ef4444">
+            <animateTransform attributeName="transform" type="scale" values="1;1.15;1" dur="1.2s" repeatCount="indefinite" additive="sum"/>
+          </path>
+          <text x="160" y="125" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f766e">स्वभावो दुरतिक्रमः ॥</text>
+        </svg>`
+      }
+    ];
+
+    let storyIdx = 0;
+    let storyTimer = null;
+    let storyAutoPlaying = false;
+    let storyNarrating = false;
+    let storyAdvanceTimeout = null;
+
+    function getActiveStoryScenes() {
+      const lesson = getActiveLesson();
+      if (lesson && Array.isArray(lesson.storyScenes) && lesson.storyScenes.length > 0) {
+        return lesson.storyScenes;
+      }
+      return STORY_SCENES;
+    }
+
+    function renderStoryScene() {
+      const scenes = getActiveStoryScenes();
+      if (storyIdx >= scenes.length) storyIdx = 0;
+      const sc = scenes[storyIdx];
+      const titleEl = document.querySelector("#viewStory h2");
+      if (titleEl) titleEl.textContent = getActiveLesson().title;
+      document.getElementById("storySceneCounter").textContent = `Scene ${storyIdx + 1} / ${scenes.length}`;
+      document.getElementById("storyStage").innerHTML = sc.svg;
+      document.getElementById("storySanskrit").textContent = sc.sanskrit;
+      document.getElementById("storyMarathi").textContent = sc.marathi;
+      document.getElementById("storyEnglish").textContent = sc.english;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function stopStoryNarration() {
+      storyNarrating = false;
+      clearTimeout(storyAdvanceTimeout);
+      storyAdvanceTimeout = null;
+      try {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      } catch (e) {}
+      const lbl = document.getElementById("storyNarrateLabel");
+      if (lbl) lbl.textContent = "Narrate";
+    }
+
+    function advanceStoryFromSpeech() {
+      if (!storyAutoPlaying || !storyNarrating) return;
+      clearTimeout(storyAdvanceTimeout);
+      storyAdvanceTimeout = setTimeout(() => {
+        if (!storyAutoPlaying || !storyNarrating) return;
+        storyIdx = (storyIdx + 1) % getActiveStoryScenes().length;
+        renderStoryScene();
+        speakStoryScene(advanceStoryFromSpeech);
+      }, 900);
+    }
+
+    let cachedVoices = [];
+    if ("speechSynthesis" in window) {
+      try {
+        cachedVoices = window.speechSynthesis.getVoices() || [];
+        window.speechSynthesis.onvoiceschanged = () => {
+          cachedVoices = window.speechSynthesis.getVoices() || [];
+        };
+      } catch (e) {}
+    }
+
+    function pickBestVoice(voices, langs) {
+      for (const prefix of langs) {
+        const match = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
+        if (match) return match;
+      }
+      return null;
+    }
+
+    function speakStoryScene(onDone) {
+      if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+        showToast("Voice narration is not supported on this device.");
+        stopStoryNarration();
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+
+        const sc = getActiveStoryScenes()[storyIdx];
+        const voices = (window.speechSynthesis.getVoices() || cachedVoices || []);
+
+        const saVoice = pickBestVoice(voices, ["sa", "hi-in", "hi"]);
+        const mrVoice = pickBestVoice(voices, ["mr-in", "mr", "hi-in", "hi"]);
+        const enVoice = pickBestVoice(voices, ["en-in", "en"]);
+
+        // If device has no Indian language voices at all, fall back to English summary so user still hears audio!
+        const hasIndicVoice = voices.length === 0 || Boolean(saVoice || mrVoice);
+        const primaryText = hasIndicVoice ? sc.sanskrit : sc.english;
+        const secondaryText = hasIndicVoice ? sc.marathi : "";
+
+        const u1 = new SpeechSynthesisUtterance(primaryText);
+        if (hasIndicVoice) {
+          if (saVoice) u1.voice = saVoice;
+          u1.lang = saVoice ? saVoice.lang : "hi-IN";
+          u1.rate = 0.86;
+        } else {
+          if (enVoice) u1.voice = enVoice;
+          u1.lang = enVoice ? enVoice.lang : "en-IN";
+          u1.rate = 0.95;
+        }
+
+        const u2 = secondaryText ? new SpeechSynthesisUtterance(secondaryText) : null;
+        if (u2) {
+          if (mrVoice) u2.voice = mrVoice;
+          u2.lang = mrVoice ? mrVoice.lang : "mr-IN";
+          u2.rate = 0.94;
+        }
+
+        // Prevent Android/Safari garbage collection from dropping onend callbacks
+        window._activeStoryUtts = u2 ? [u1, u2] : [u1];
+
+        const finishAll = () => {
+          if (typeof onDone === "function" && storyNarrating && storyAutoPlaying) {
+            onDone();
+          } else if (!storyAutoPlaying) {
+            stopStoryNarration();
+          }
+        };
+
+        u1.onend = () => {
+          if (!storyNarrating) return;
+          if (u2) {
+            window.speechSynthesis.speak(u2);
+          } else {
+            finishAll();
+          }
+        };
+        if (u2) {
+          u2.onend = finishAll;
+          u2.onerror = finishAll;
+        }
+        u1.onerror = () => {
+          // Retry once in English if Indic voice failed on device
+          if (hasIndicVoice && sc.english && storyNarrating) {
+            const fallbackUtt = new SpeechSynthesisUtterance(sc.english);
+            if (enVoice) fallbackUtt.voice = enVoice;
+            fallbackUtt.lang = enVoice ? enVoice.lang : "en-US";
+            window._activeStoryUtts = [fallbackUtt];
+            fallbackUtt.onend = finishAll;
+            fallbackUtt.onerror = () => {
+              showToast("Enable Google Speech Services in phone Settings for voice.");
+              stopStoryNarration();
+            };
+            window.speechSynthesis.speak(fallbackUtt);
+          } else {
+            showToast("Enable Google Speech Services in phone Settings for voice.");
+            stopStoryNarration();
+          }
+        };
+
+        // 60ms delay after cancel() avoids Android Chrome dropping the utterance
+        setTimeout(() => {
+          if (storyNarrating) window.speechSynthesis.speak(u1);
+        }, 60);
+      } catch (e) {
+        stopStoryNarration();
+      }
+    }
+
+    function stopStoryAutoPlay() {
+      storyAutoPlaying = false;
+      if (storyTimer) {
+        clearInterval(storyTimer);
+        storyTimer = null;
+      }
+      clearTimeout(storyAdvanceTimeout);
+      storyAdvanceTimeout = null;
+      const lbl = document.getElementById("storyPlayLabel");
+      const ico = document.getElementById("storyPlayIcon");
+      if (lbl) lbl.textContent = "Auto-Play";
+      if (ico) ico.setAttribute("data-lucide", "play");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById("btnStoryNarrate").addEventListener("click", () => {
+      if (storyNarrating) {
+        stopStoryNarration();
+        if (storyAutoPlaying && !storyTimer) {
+          storyTimer = setInterval(() => {
+            storyIdx = (storyIdx + 1) % getActiveStoryScenes().length;
+            renderStoryScene();
+          }, 4200);
+        }
+      } else {
+        storyNarrating = true;
+        document.getElementById("storyNarrateLabel").textContent = "Stop";
+        if (storyTimer) {
+          clearInterval(storyTimer);
+          storyTimer = null;
+        }
+        speakStoryScene(storyAutoPlaying ? advanceStoryFromSpeech : null);
+      }
+    });
+
+    document.getElementById("btnStoryPrev").addEventListener("click", () => {
+      stopStoryAutoPlay();
+      stopStoryNarration();
+      storyIdx = (storyIdx - 1 + getActiveStoryScenes().length) % getActiveStoryScenes().length;
+      renderStoryScene();
+    });
+
+    document.getElementById("btnStoryNext").addEventListener("click", () => {
+      stopStoryAutoPlay();
+      stopStoryNarration();
+      storyIdx = (storyIdx + 1) % getActiveStoryScenes().length;
+      renderStoryScene();
+    });
+
+    document.getElementById("btnStoryPlay").addEventListener("click", () => {
+      if (storyAutoPlaying) {
+        stopStoryAutoPlay();
+      } else {
+        storyAutoPlaying = true;
+        document.getElementById("storyPlayLabel").textContent = "Pause";
+        document.getElementById("storyPlayIcon").setAttribute("data-lucide", "pause");
+        if (window.lucide) lucide.createIcons();
+        if (storyNarrating) {
+          speakStoryScene(advanceStoryFromSpeech);
+        } else {
+          storyTimer = setInterval(() => {
+            storyIdx = (storyIdx + 1) % getActiveStoryScenes().length;
+            renderStoryScene();
+          }, 4200);
+        }
+      }
+    });
+
+    const I18N = {
+      en: {
+        subtitle: "Read • Tap • Never Forget",
+        welcomeTitle: "Start with Your Textbook PDF",
+        welcomeUpload: "Upload Textbook Chapter PDF",
+        navLearn: "Learn", navBank: "Word Bank", navStory: "Story", navImport: "Import PDF",
+        settings: "Settings", darkMode: "Dark Mode", appLang: "App Language"
+      },
+      mr: {
+        subtitle: "वाचा • टॅप करा • लक्षात ठेवा",
+        welcomeTitle: "तुमच्या पाठ्यपुस्तकाच्या PDF ने सुरुवात करा",
+        welcomeUpload: "धड्याची PDF अपलोड करा",
+        navLearn: "शिका", navBank: "शब्दसंग्रह", navStory: "गोष्ट", navImport: "PDF जोडा",
+        settings: "सेटिंग्ज", darkMode: "डार्क मोड", appLang: "ॲपची भाषा"
+      },
+      hi: {
+        subtitle: "पढ़ें • टैप करें • याद रखें",
+        welcomeTitle: "अपनी पाठ्यपुस्तक की PDF से शुरू करें",
+        welcomeUpload: "पाठ की PDF अपलोड करें",
+        navLearn: "सीखें", navBank: "शब्दकोश", navStory: "कहानी", navImport: "PDF जोड़ें",
+        settings: "सेटिंग्स", darkMode: "डार्क मोड", appLang: "ऐप की भाषा"
+      }
+    };
+
+    function applyThemeAndLang() {
+      document.body.classList.toggle("dark", Boolean(state.darkMode));
+      const darkBtn = document.getElementById("btnToggleDark");
+      if (darkBtn) {
+        darkBtn.textContent = state.darkMode ? "On" : "Off";
+        darkBtn.className = `px-3.5 py-1.5 rounded-xl font-extrabold text-xs ${state.darkMode ? "bg-emerald-500 text-white" : "bg-slate-900 text-white"}`;
+      }
+
+      const t = I18N[state.lang] || I18N.en;
+      document.getElementById("headerSubtitle").textContent = t.subtitle;
+      const wt = document.querySelector("#viewWelcome h2");
+      if (wt) wt.textContent = t.welcomeTitle;
+      const wu = document.getElementById("welcomePdfTitle");
+      if (wu && wu.textContent.indexOf(".pdf") === -1) wu.textContent = t.welcomeUpload;
+      document.getElementById("settingsTitle").textContent = t.settings;
+      document.getElementById("lblDarkMode").textContent = t.darkMode;
+      document.getElementById("lblAppLang").textContent = t.appLang;
+
+      const navMap = { learn: t.navLearn, bank: t.navBank, story: t.navStory, import: t.navImport };
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        const sp = btn.querySelector("span");
+        if (sp && navMap[btn.dataset.tab]) sp.textContent = navMap[btn.dataset.tab];
+      });
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        const active = btn.dataset.lang === state.lang;
+        btn.className = `lang-btn py-2 rounded-xl text-xs font-extrabold border-2 ${active ? "border-emerald-500 bg-emerald-50 text-emerald-700" : "border-slate-200 bg-white text-slate-700"}`;
+      });
+    }
+
+    document.getElementById("btnOpenSettings").addEventListener("click", () => {
+      applyThemeAndLang();
+      document.getElementById("settingsModal").classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+    });
+    document.getElementById("btnCloseSettings").addEventListener("click", () => {
+      document.getElementById("settingsModal").classList.add("hidden");
+    });
+    document.getElementById("settingsModal").addEventListener("click", e => {
+      if (e.target.id === "settingsModal") document.getElementById("settingsModal").classList.add("hidden");
+    });
+    document.getElementById("btnToggleDark").addEventListener("click", () => {
+      state.darkMode = !state.darkMode;
+      saveState();
+      applyThemeAndLang();
+      if (currentTab === "learn") renderLearnView();
+    });
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.lang = btn.dataset.lang;
+        saveState();
+        applyThemeAndLang();
+      });
+    });
+
+    function dismissSplash() {
+      const sp = document.getElementById("splashScreen");
+      if (!sp || sp.classList.contains("hidden")) return;
+      sp.style.opacity = "0";
+      setTimeout(() => sp.classList.add("hidden"), 450);
+    }
+    document.getElementById("btnSkipSplash").addEventListener("click", dismissSplash);
+    setTimeout(() => {
+      const bar = document.getElementById("splashBar");
+      if (bar) bar.style.width = "100%";
+    }, 80);
+    setTimeout(dismissSplash, 1650);
+
+    // Dynamic PWA Manifest so "Add to Home Screen" uses पाठशाला icon & standalone full-screen mode
+    (function setupPwaManifest() {
+      try {
+        const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23059669'/%3E%3Cpath d='M36 60 Q66 48 96 66 Q126 48 156 60 L156 144 Q126 132 96 150 Q66 132 36 144 Z' fill='%23ffffff'/%3E%3Ccircle cx='96' cy='42' r='18' fill='%23fbbf24'/%3E%3Ctext x='96' y='118' text-anchor='middle' font-size='44' font-weight='bold' fill='%23065f46'%3E%E0%A4%B8%E0%A4%82%3C/text%3E%3C/svg%3E";
+        const manifest = {
+          name: "पाठशाला — Sanskrit Textbook Trainer",
+          short_name: "पाठशाला",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#f8fafc",
+          theme_color: "#059669",
+          icons: [{ src: iconSvg, sizes: "192x192", type: "image/svg+xml", purpose: "any" }]
+        };
+        const el = document.getElementById("pwaManifest");
+        if (el) el.setAttribute("href", "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest)));
+      } catch (e) {}
+    })();
+
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("btnTriggerNativeInstall");
+      if (btn) btn.classList.remove("hidden");
+    });
+
+    document.getElementById("btnInstallApp").addEventListener("click", () => {
+      document.getElementById("installModal").classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+    });
+    document.getElementById("btnCloseInstallModal").addEventListener("click", () => {
+      document.getElementById("installModal").classList.add("hidden");
+    });
+    document.getElementById("installModal").addEventListener("click", e => {
+      if (e.target.id === "installModal") document.getElementById("installModal").classList.add("hidden");
+    });
+    document.getElementById("btnTriggerNativeInstall").addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById("installModal").classList.add("hidden");
+    });
+
+    function getLocalDateStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function recordDailyStudy(xpAdded) {
+      const today = getLocalDateStr(0);
+      const yesterday = getLocalDateStr(-1);
+      if (state.dailyDate !== today) {
+        state.dailyDate = today;
+        state.dailyXp = 0;
+      }
+      state.dailyXp += xpAdded;
+
+      if (state.lastStudyDate !== today) {
+        if (state.lastStudyDate === yesterday) {
+          state.dailyStreak += 1;
+        } else if (state.lastStudyDate && state.streakFreezes > 0 && state.dailyStreak > 0) {
+          state.streakFreezes -= 1;
+          state.dailyStreak += 1;
+          showToast("🛡️ Streak Freeze saved your daily streak!");
+        } else {
+          state.dailyStreak = 1;
+        }
+        state.lastStudyDate = today;
+      }
+    }
+
+    async function sendAppNotification(title, body) {
+      try {
+        if (!("Notification" in window) || Notification.permission !== "granted") return;
+        if ("serviceWorker" in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg && reg.showNotification) {
+            reg.showNotification(title, { body, icon: "./icon-192.png", badge: "./icon-192.png" });
+            return;
+          }
+        }
+        new Notification(title, { body });
+      } catch (e) {}
+    }
+
+    function updateReminderBtn() {
+      const btn = document.getElementById("btnToggleReminder");
+      if (!btn) return;
+      btn.textContent = state.reminderOn ? "On" : "Enable";
+      btn.className = `px-3 py-1.5 rounded-xl font-extrabold text-xs ${state.reminderOn ? "bg-emerald-500 text-white" : "bg-slate-900 text-white"}`;
+    }
+
+    document.getElementById("btnToggleReminder").addEventListener("click", async () => {
+      if (!("Notification" in window)) {
+        showToast("Use the Calendar Alert button below for daily reminders on this device.");
+        return;
+      }
+      if (!state.reminderOn) {
+        const perm = await Notification.requestPermission();
+        if (perm === "granted") {
+          state.reminderOn = true;
+          saveState();
+          updateReminderBtn();
+          sendAppNotification("पाठशाला Daily Streak Ready!", "Complete 30 XP today to keep your Sanskrit streak alive.");
+          registerPeriodicStreakSync();
+          showToast("Daily notifications enabled!");
+        } else {
+          showToast("Notifications blocked — tap Calendar Alert below instead.");
+        }
+      } else {
+        state.reminderOn = false;
+        saveState();
+        updateReminderBtn();
+        showToast("Notifications turned off.");
+      }
+    });
+
+    document.getElementById("btnDownloadCalendarReminder").addEventListener("click", () => {
+      const todayCompact = getLocalDateStr(0).replace(/-/g, "");
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Pathshala//Sanskrit Daily//EN",
+        "BEGIN:VEVENT",
+        `UID:pathshala-daily-${Date.now()}@app`,
+        `DTSTAMP:${todayCompact}T133000Z`,
+        `DTSTART:${todayCompact}T190000`,
+        "DURATION:PT15M",
+        "RRULE:FREQ=DAILY",
+        "SUMMARY:पाठशाला — Daily Sanskrit Practice (30 XP)",
+        "DESCRIPTION:Keep your daily Sanskrit streak alive! Open पाठशाला for 5 minutes.",
+        "BEGIN:VALARM",
+        "TRIGGER:-PT0M",
+        "ACTION:DISPLAY",
+        "DESCRIPTION:Time for your daily Sanskrit round!",
+        "END:VALARM",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "pathshala-daily-reminder.ics";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Calendar reminder downloaded — open it to set your daily 7 PM alert!");
+    });
+
+    // Handle PWA App Shortcuts (?tab=learn, ?tab=story, ?tab=import)
+    (function handleLaunchParams() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const tab = params.get("tab");
+        if (tab && ["learn", "bank", "story", "import"].includes(tab)) {
+          setTimeout(() => switchTab(tab), 120);
+        }
+      } catch (e) {}
+    })();
+
+    // Register Periodic Background Sync for Streak Reminders (on supported Android Chrome devices)
+    async function registerPeriodicStreakSync() {
+      try {
+        if ("serviceWorker" in navigator) {
+          const reg = await navigator.serviceWorker.ready;
+          if ("periodicSync" in reg) {
+            await reg.periodicSync.register("daily-streak-reminder", { minInterval: 12 * 60 * 60 * 1000 });
+          }
+        }
+      } catch (e) {}
+    }
+    if (state.reminderOn) registerPeriodicStreakSync();
+
+    // Boot
+    updateReminderBtn();
+    applyThemeAndLang();
+    if (state.reminderOn && state.lastStudyDate !== getLocalDateStr(0)) {
+      setTimeout(() => sendAppNotification("पाठशाला Streak Check", "Do one quick round today to keep your streak going!"), 2200);
+    }
+    showWelcomeScreen();
+  </script>
+</body>
+</html>

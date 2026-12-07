@@ -1,0 +1,8 @@
+{
+  "appId": "com.adinath.pathshala",
+  "appName": "पाठशाला",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}
